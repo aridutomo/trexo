@@ -1,6 +1,13 @@
-# Trexo full-stack deployment: Frontend (Next.js) + Backend (Go)
-# Production deployment for trexo.anaki.id
-# Uses external MySQL (mysql-server) on web-network
+# Trexo PRODUCTION: Frontend (Next.js) + Backend (Go) -> https://trexo.anaki.id
+# Branch `main`, checkout server: /home/KAWALI/apps/trexo/production, Jenkins job `trexo`.
+# Staging ada di docker-compose.stg.yml (branch `develop`, stg-trexo.anaki.id).
+#
+# Di server, kredensial DB di-override oleh /home/KAWALI/infra/compose/trexo-production.yml
+# (user `trexo_prod`, network db-network). Deploy: infra/jenkins/pipelines/deploy-trexo.sh production
+#
+# Nama project harus berbeda dari staging.
+name: trexo-prod
+
 services:
   # Backend API (Go)
   backend:
@@ -48,6 +55,12 @@ services:
       - "3000"
     networks:
       - web-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
 networks:
   web-network:

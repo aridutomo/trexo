@@ -28,7 +28,9 @@ except Exception:
 # Kredensial Jenkins (URL, user, token) WAJIB diisi via environment variable
 # atau file .env — JANGAN hardcode di sini. Lihat tools/.env.example untuk template.
 # File .env dimuat di main() sebelum konfigurasi dipakai.
-JOB_NAME = os.getenv("JENKINS_JOB_NAME", "trexo")  # Nama job di Jenkins (bisa di-override via .env)
+# Nama job Jenkins: production `trexo`, staging `stg-trexo` (--stg).
+# Bisa di-override lewat .env: JENKINS_JOB_NAME / JENKINS_JOB_STG. Nilai final ditentukan di main().
+JOB_NAME = "trexo"
 
 
 class JenkinsPublisher:
@@ -228,6 +230,11 @@ def main():
         description='Trexo CI/CD Publisher - Trigger Jenkins dari laptop'
     )
     parser.add_argument(
+        '--stg',
+        action='store_true',
+        help='Deploy ke STAGING (job stg-trexo, branch develop). Tanpa flag = production.'
+    )
+    parser.add_argument(
         '--test', '-t',
         action='store_true',
         help='Test koneksi ke Jenkins'
@@ -271,6 +278,14 @@ def main():
                     key, value = line.split('=', 1)
                     os.environ[key.strip()] = value.strip()
 
+    # Pilih job setelah .env termuat (agar override di .env berlaku)
+    global JOB_NAME
+    if args.stg:
+        JOB_NAME = os.getenv("JENKINS_JOB_STG", "stg-trexo")
+    else:
+        JOB_NAME = os.getenv("JENKINS_JOB_NAME", "trexo")
+    print(f"🎯 Target: {'STAGING' if args.stg else 'PRODUCTION'} (job {JOB_NAME})")
+
     # Baca konfigurasi dari environment (file .env di atas sudah termuat ke os.environ)
     jenkins_url = os.getenv("JENKINS_URL", "").strip()
     jenkins_user = os.getenv("JENKINS_USER", "").strip()
@@ -281,7 +296,7 @@ def main():
         print("❌ Error: Jenkins configuration tidak lengkap!")
         print("\nSilakan set berikut:")
         print("  1. Environment variable:")
-        print("     export JENKINS_URL=http://your-vps:8080")
+        print("     export JENKINS_URL=https://jenkins.anaki.id")
         print("     export JENKINS_USER=admin")
         print("     export JENKINS_TOKEN=your-token")
         print("\n  2. Atau gunakan .env file:")

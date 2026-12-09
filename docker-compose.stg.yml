@@ -1,0 +1,67 @@
+# Trexo STAGING: stack sama dengan production (docker-compose.yml) tetapi terisolasi —
+# container, database (trexo_stg), secret, dan domain sendiri -> https://stg-trexo.anaki.id
+# Branch `develop`, checkout server: /home/KAWALI/apps/trexo/staging, Jenkins job `stg-trexo`.
+#
+# Di server, kredensial DB di-override oleh /home/KAWALI/infra/compose/trexo-staging.yml.
+# Deploy: infra/jenkins/pipelines/deploy-trexo.sh staging
+#
+# Jalankan manual:
+#   cp .env.staging.example .env.staging   # isi secret
+#   docker compose -f docker-compose.stg.yml --env-file .env.staging up -d --build --wait
+name: stg-trexo
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stg-trexo-backend
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      GO_ENV: staging
+      DSN: "root:${MYSQL_ROOT_PASSWORD}@tcp(mysql-server:3306)/trexo_stg?parseTime=true&loc=UTC&charset=utf8mb4&multiStatements=true"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-https://stg-trexo.anaki.id,http://localhost:3000}"
+      BFF_API_KEYS: "${BFF_API_KEYS:-}"
+      RUN_MIGRATIONS: "true"
+    expose:
+      - "8080"
+    networks:
+      - web-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: stg-trexo-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "mysql://root:${MYSQL_ROOT_PASSWORD}@mysql-server:3306/trexo_stg"
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: https://stg-trexo.anaki.id
+      NEXT_PUBLIC_APP_URL: https://stg-trexo.anaki.id
+      GO_API_URL: http://stg-trexo-backend:8080
+      GO_API_KEY: ${GO_API_KEY:-}
+    expose:
+      - "3000"
+    networks:
+      - web-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+networks:
+  web-network:
+    external: true

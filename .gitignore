@@ -39,3 +39,11 @@ next-env.d.ts
 # (frontend/.env.local is already covered by the .env*.local rule above.)
 frontend/.env.staging
 frontend/.env.production
+
+# secret deploy server (template: .env.production.example / .env.staging.example)
+/.env.production
+/.env.staging
+
+# python cache
+__pycache__/
+*.py[cod]
