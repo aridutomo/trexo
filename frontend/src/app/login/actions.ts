@@ -82,7 +82,7 @@ export async function verifyOtpAction(rawEmail: string, rawOtp: string, rawName 
   if (!allow(`verify-ip:${await clientIp()}`, 10, 60_000)) return { ok: false, error: TOO_MANY };
 
   try {
-    // headers diteruskan supaya sesi mencatat IP & perangkat (dipakai email "selamat datang kembali").
+    // headers diteruskan supaya sesi mencatat IP & perangkat pengguna.
     await auth.api.signInEmailOTP({
       body: { email, otp, ...(name ? { name } : {}) },
       headers: await headers(),

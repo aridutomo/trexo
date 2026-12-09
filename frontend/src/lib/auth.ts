@@ -3,7 +3,7 @@ import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
 import { APIError } from "better-auth/api";
 import { createPool } from "mysql2/promise";
-import { sendInBackground, sendLoginOtpEmail, sendWelcomeBackEmail, sendWelcomeEmail } from "@/lib/mail";
+import { sendInBackground, sendLoginOtpEmail, sendWelcomeEmail } from "@/lib/mail";
 
 // better-auth connects to the shared MySQL database DIRECTLY (the connection
 // string). The Golang backend reads the `session` table from this same DB.
@@ -74,26 +74,6 @@ export const auth = betterAuth({
             throw new APIError("FORBIDDEN", { message: "Akun dinonaktifkan" });
           }
           return { data: session };
-        },
-        // Login lagi -> email "Selamat datang kembali" (dilewati untuk sesi pertama
-        // setelah daftar, karena user baru sudah dapat email selamat datang).
-        after: async (session) => {
-          const [rows] = await pool.query(
-            "SELECT email, name, createdAt FROM `user` WHERE id = ? LIMIT 1",
-            [session.userId],
-          );
-          const u = (rows as { email: string; name: string | null; createdAt: Date | string }[])[0];
-          if (!u) return;
-          const ageMs = Date.now() - new Date(u.createdAt).getTime();
-          if (ageMs < 2 * 60 * 1000) return;
-          sendInBackground(
-            "welcome-back",
-            sendWelcomeBackEmail(u.email, u.name, {
-              ip: session.ipAddress,
-              userAgent: session.userAgent,
-              at: new Date(),
-            }),
-          );
         },
       },
     },

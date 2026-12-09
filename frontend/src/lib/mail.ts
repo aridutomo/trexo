@@ -13,7 +13,6 @@ import nodemailer, { type Transporter } from "nodemailer";
  * Email:
  *  - sendLoginOtpEmail     → kode masuk 6 angka
  *  - sendWelcomeEmail      → setelah daftar (OTP / Google)
- *  - sendWelcomeBackEmail  → setiap login lagi (OTP / Google)
  */
 
 let transporter: Transporter | null = null;
@@ -129,71 +128,6 @@ export async function sendWelcomeEmail(email: string, name?: string | null) {
       ${button(`${APP_URL}/app/dashboard`, "Buka Trexo")}<br><br>
       <span style="font-size:13px;color:#475569">Tips: buat satu workspace dulu, isi project-nya, lalu pecah jadi task kecil-kecil biar progresnya kelihatan.</span><br><br>
       <span style="font-size:13px;color:#475569">Kalau kamu nggak merasa daftar di Trexo, abaikan aja email ini.</span><br><br>
-      Salam,<br>Tim Trexo`),
-  );
-}
-
-// ── Selamat datang kembali (login lagi) ──────────────────────────────────
-
-export type LoginInfo = { ip?: string | null; userAgent?: string | null; at?: Date };
-
-/** "Chrome di Windows" dari user-agent (cukup kasar, untuk info di email). */
-export function describeDevice(ua?: string | null) {
-  if (!ua) return "Perangkat tidak dikenal";
-  const browser =
-    /Edg\//.test(ua) ? "Edge" :
-    /OPR\/|Opera/.test(ua) ? "Opera" :
-    /SamsungBrowser/.test(ua) ? "Samsung Internet" :
-    /Firefox\//.test(ua) ? "Firefox" :
-    /Chrome\//.test(ua) ? "Chrome" :
-    /Safari\//.test(ua) ? "Safari" :
-    /curl|wget|python|node/i.test(ua) ? "Aplikasi/skrip" : "Browser";
-  const os =
-    /Windows/.test(ua) ? "Windows" :
-    /iPhone|iPad|iPod/.test(ua) ? "iOS" :
-    /Android/.test(ua) ? "Android" :
-    /Mac OS X|Macintosh/.test(ua) ? "macOS" :
-    /Linux/.test(ua) ? "Linux" : "";
-  return os ? `${browser} di ${os}` : browser;
-}
-
-function formatWib(d: Date) {
-  return new Intl.DateTimeFormat("id-ID", {
-    timeZone: "Asia/Jakarta",
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(d) + " WIB";
-}
-
-export async function sendWelcomeBackEmail(email: string, name: string | null | undefined, info: LoginInfo) {
-  const fn = firstName(name);
-  const when = formatWib(info.at ?? new Date());
-  const device = describeDevice(info.userAgent);
-  const ip = info.ip || "-";
-  await send(
-    email,
-    "Selamat datang kembali di Trexo 👋",
-    `Hai ${fn}, selamat datang kembali!\n\n` +
-      `Kamu barusan masuk ke Trexo:\n- Waktu: ${when}\n- Perangkat: ${device}\n- IP: ${ip}\n\n` +
-      `Lanjut kerja di sini: ${APP_URL}/app/dashboard\n\n` +
-      `Bukan kamu? Segera amankan email kamu (ganti password & aktifkan verifikasi 2 langkah) — ` +
-      `soalnya masuk ke Trexo butuh akses ke email atau akun Google kamu. ` +
-      `Terus kabari admin Trexo biar sesi yang mencurigakan diputus.\n\nSalam,\nTim Trexo`,
-    layout(`<b>Hai ${escapeHtml(fn)}, selamat datang kembali! 👋</b><br><br>
-      Seneng lihat kamu lagi. Kamu barusan masuk ke Trexo:
-      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0 18px;font-size:13px;background:#f8fafc;border-radius:10px;padding:12px 14px;width:100%">
-        <tr><td style="color:#64748b;padding:3px 12px 3px 0;white-space:nowrap">Waktu</td><td style="padding:3px 0">${escapeHtml(when)}</td></tr>
-        <tr><td style="color:#64748b;padding:3px 12px 3px 0;white-space:nowrap">Perangkat</td><td style="padding:3px 0">${escapeHtml(device)}</td></tr>
-        <tr><td style="color:#64748b;padding:3px 12px 3px 0;white-space:nowrap">IP</td><td style="padding:3px 0">${escapeHtml(ip)}</td></tr>
-      </table>
-      ${button(`${APP_URL}/app/dashboard`, "Lanjut kerja")}<br><br>
-      <span style="font-size:13px;color:#475569"><b>Bukan kamu?</b> Segera amankan email kamu (ganti password &amp; aktifkan
-      verifikasi 2 langkah) — soalnya masuk ke Trexo butuh akses ke email atau akun Google kamu.
-      Terus kabari admin Trexo biar sesi yang mencurigakan diputus.</span><br><br>
       Salam,<br>Tim Trexo`),
   );
 }
