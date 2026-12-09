@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 const ERRORS: Record<string, string> = {
   google: "Login Google gagal atau dibatalkan. Coba lagi.",
+  FORBIDDEN: "Akun Anda dinonaktifkan.",
 };
 
 export default async function LoginPage({

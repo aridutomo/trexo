@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
+import { APIError } from "better-auth/api";
 import { createPool } from "mysql2/promise";
 import { sendLoginOtpEmail } from "@/lib/mail";
 
@@ -61,7 +62,9 @@ export const auth = betterAuth({
         before: async (session) => {
           const [rows] = await pool.query("SELECT is_active FROM `user` WHERE id = ? LIMIT 1", [session.userId]);
           const row = (rows as { is_active: number | boolean | null }[])[0];
-          if (row && (row.is_active === 0 || row.is_active === false)) return false;
+          if (row && (row.is_active === 0 || row.is_active === false)) {
+            throw new APIError("FORBIDDEN", { message: "Akun dinonaktifkan" });
+          }
           return { data: session };
         },
       },
