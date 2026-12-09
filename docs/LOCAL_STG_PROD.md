@@ -4,6 +4,17 @@ Menjalankan full-stack Trexo (frontend Next.js + backend Go) secara **native** d
 
 Database staging/production ada di container `mysql-server` pada VPS `kawali` (`103.93.135.76`), dan diakses dari laptop lewat **SSH tunnel** pada `127.0.0.1:3306`.
 
+> ⚠️ **Update 2026-12-09:** VPS `103.93.135.76` sudah **tidak dipakai**. Database `trexo` dan
+> `trexo_stg` sekarang ada di container `mysql-server` pada **PC hosting**:
+> - **Di PC hosting itu sendiri:** tidak perlu SSH tunnel — MySQL ada di `127.0.0.1:3307`
+>   (ganti port `3306` → `3307` pada DSN/`DATABASE_URL` di bawah, dan tidak perlu mematikan docker lokal).
+> - **Dari device lain:** tunnel lewat SSH PC hosting (`ssh.anaki.id`, via `cloudflared access ssh`),
+>   forward ke `127.0.0.1:3307` milik PC hosting.
+> - Gunakan user khusus (`trexo_stg` / `trexo_prod`), bukan root. Password ada di
+>   `/home/KAWALI/infra/mysql/app-users.env` di PC hosting.
+>
+> Deploy & alur branch: lihat [TREXO_CICD_SETUP.md](TREXO_CICD_SETUP.md).
+
 ---
 
 ## TL;DR — Apa yang harus saya jalankan?

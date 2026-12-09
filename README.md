@@ -40,3 +40,19 @@ npm run dev                  # http://localhost:3000
 Login demo: sign-up email apa pun + password ≥ 8 karakter.
 
 Detail tiap komponen ada di `backend/README.md` dan `frontend/README.md`.
+
+## Deployment (staging & production)
+
+| | Production | Staging |
+|---|---|---|
+| Domain | https://trexo.anaki.id | https://stg-trexo.anaki.id |
+| Branch | `main` | `develop` |
+| Jenkins job | `trexo` | `stg-trexo` |
+| Database | `trexo` | `trexo_stg` |
+
+Alur: push ke `develop` → `python tools/publish_trexo.py --stg --wait` → uji staging →
+merge `develop` ke `main` → `python tools/publish_trexo.py --wait`.
+
+Panduan lengkap (alur harian, setup device baru, token Jenkins, troubleshooting):
+[docs/TREXO_CICD_SETUP.md](docs/TREXO_CICD_SETUP.md).
+
