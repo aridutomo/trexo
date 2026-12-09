@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-[calc(100vh_-_var(--env-banner-h,0px))] overflow-hidden bg-background">
       {/* Sidebar desktop */}
       <div className="hidden lg:block">
         <Sidebar />
@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 /** Branded loading skeleton — faux shell while the session/data resolve. */
 function ShellSkeleton() {
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-[calc(100vh_-_var(--env-banner-h,0px))] overflow-hidden bg-background">
       {/* Faux sidebar */}
       <div className="hidden w-[264px] shrink-0 flex-col gap-4 border-r border-border bg-sidebar p-4 lg:flex">
         <div className="flex items-center gap-2.5">

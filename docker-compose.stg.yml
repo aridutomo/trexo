@@ -38,6 +38,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_APP_ENV: staging   # tampilkan banner STAGING
     container_name: stg-trexo-frontend
     restart: unless-stopped
     depends_on:
@@ -51,6 +53,15 @@ services:
       NEXT_PUBLIC_APP_URL: https://stg-trexo.anaki.id
       GO_API_URL: http://stg-trexo-backend:8080
       GO_API_KEY: ${GO_API_KEY:-}
+      # Login OTP email (SMTP) & Google — diisi di .env.<env> di server
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     expose:
       - "3000"
     networks:

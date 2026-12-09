@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Outfit, Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { EnvBanner } from "@/components/layout/EnvBanner";
+import { ENV_BANNER_HEIGHT, IS_STAGING } from "@/lib/env";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -18,13 +20,13 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Trexo — Manajemen Pekerjaan Modern",
+  title: `${IS_STAGING ? "[STG] " : ""}Trexo — Manajemen Pekerjaan Modern`,
   description:
     "Trexo: kelola pekerjaan pribadi & perusahaan dengan Workspace, Project, Task, Kanban, dan Reporting dalam satu tempat.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2196f3",
+  themeColor: IS_STAGING ? "#fbbf24" : "#2196f3",
   width: "device-width",
   initialScale: 1,
 };
@@ -32,7 +34,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${outfit.variable} ${inter.variable}`} suppressHydrationWarning>
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <body
+        className="min-h-screen bg-background font-sans text-foreground antialiased"
+        style={{ "--env-banner-h": `${ENV_BANNER_HEIGHT}px` } as React.CSSProperties}
+      >
+        <EnvBanner />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
