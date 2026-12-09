@@ -19,7 +19,7 @@ let transporter: Transporter | null = null;
 
 const IS_STAGING = (process.env.NEXT_PUBLIC_APP_ENV || "").toLowerCase() === "staging";
 const SUBJECT_PREFIX = IS_STAGING ? "[STG] " : "";
-const APP_URL = process.env.BETTER_AUTH_URL || "https://trexo.anaki.id";
+export const APP_URL = process.env.BETTER_AUTH_URL || "https://trexo.anaki.id";
 
 export function smtpConfigured(): boolean {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_FROM);
@@ -129,5 +129,96 @@ export async function sendWelcomeEmail(email: string, name?: string | null) {
       <span style="font-size:13px;color:#475569">Tips: buat satu workspace dulu, isi project-nya, lalu pecah jadi task kecil-kecil biar progresnya kelihatan.</span><br><br>
       <span style="font-size:13px;color:#475569">Kalau kamu nggak merasa daftar di Trexo, abaikan aja email ini.</span><br><br>
       Salam,<br>Tim Trexo`),
+  );
+}
+
+// ── Review eksternal ─────────────────────────────────────────────────────
+
+/** Ke reviewer: undangan mengecek pekerjaan lewat link (tanpa akun). */
+export async function sendReviewRequestEmail(opts: {
+  to: string;
+  reviewerName: string;
+  ownerName: string;
+  title: string;
+  projectName: string;
+  taskCount: number;
+  url: string;
+  expiresAt: string;
+}) {
+  const exp = new Date(opts.expiresAt).toLocaleDateString("id-ID", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta",
+  });
+  const n = firstName(opts.reviewerName);
+  await send(
+    opts.to,
+    `${opts.ownerName} minta tolong review: ${opts.title}`,
+    `Hai ${n}!\n\n` +
+      `${opts.ownerName} minta tolong kamu cek ${opts.taskCount} pekerjaan di project "${opts.projectName}".\n` +
+      `Tinggal buka link ini, lalu tandai tiap item "Oke" atau "Perlu revisi" (kasih catatan ya):\n\n` +
+      `${opts.url}\n\nNggak perlu daftar atau login. Link berlaku sampai ${exp}.\n\nMakasih banyak!\nTrexo`,
+    layout(`<b>Hai ${escapeHtml(n)}! 👋</b><br><br>
+      <b>${escapeHtml(opts.ownerName)}</b> minta tolong kamu cek <b>${opts.taskCount} pekerjaan</b>
+      di project <b>${escapeHtml(opts.projectName)}</b>:<br>
+      <div style="margin:14px 0;padding:12px 14px;background:#f1f5f9;border-radius:10px;font-weight:600">${escapeHtml(opts.title)}</div>
+      Tinggal buka link di bawah, lalu tandai tiap item <b>Oke</b> atau <b>Perlu revisi</b> (kasih catatan biar jelas apa yang perlu dibenerin).<br><br>
+      ${button(opts.url, "Mulai review")}<br><br>
+      <span style="font-size:13px;color:#475569">Nggak perlu daftar atau login. Link berlaku sampai <b>${escapeHtml(exp)}</b>.
+      Jangan teruskan link ini ke orang lain ya — siapa pun yang pegang link bisa ngisi review.</span><br><br>
+      Makasih banyak!`),
+  );
+}
+
+/** Ke pemilik: reviewer baru saja mengirim hasil review. */
+export async function sendReviewFeedbackEmail(opts: {
+  to: string;
+  ownerName: string;
+  reviewerName: string;
+  title: string;
+  approved: number;
+  revision: number;
+  url: string;
+}) {
+  const parts = [
+    opts.approved ? `${opts.approved} oke` : "",
+    opts.revision ? `${opts.revision} perlu revisi` : "",
+  ].filter(Boolean).join(", ");
+  const subject = opts.revision
+    ? `${opts.reviewerName} minta revisi: ${opts.title}`
+    : `${opts.reviewerName} bilang oke: ${opts.title}`;
+  await send(
+    opts.to,
+    subject,
+    `Hai ${firstName(opts.ownerName)}!\n\n${opts.reviewerName} baru aja ngisi review "${opts.title}": ${parts}.\n\n` +
+      `Lihat detailnya: ${opts.url}\n\nTrexo`,
+    layout(`<b>Hai ${escapeHtml(firstName(opts.ownerName))}!</b><br><br>
+      <b>${escapeHtml(opts.reviewerName)}</b> baru aja ngisi review <b>${escapeHtml(opts.title)}</b>:<br>
+      <div style="margin:14px 0;padding:12px 14px;background:${opts.revision ? "#fef3c7" : "#d1fae5"};border-radius:10px;font-weight:600">${escapeHtml(parts)}</div>
+      ${opts.revision ? "Ada yang perlu dibenerin — cek catatannya ya." : "Semua yang dinilai udah oke — siap publish ke production 🚀"}<br><br>
+      ${button(opts.url, "Lihat hasil review")}`),
+  );
+}
+
+/** Ke reviewer: pemilik sudah memperbaiki item, mohon dicek ulang. */
+export async function sendRereviewEmail(opts: {
+  to: string;
+  reviewerName: string;
+  ownerName: string;
+  title: string;
+  taskName: string;
+  note: string;
+  url: string;
+}) {
+  const n = firstName(opts.reviewerName);
+  await send(
+    opts.to,
+    `Sudah diperbaiki, tolong cek lagi: ${opts.taskName}`,
+    `Hai ${n}!\n\n${opts.ownerName} sudah memperbaiki "${opts.taskName}" (${opts.title}) sesuai catatanmu.\n` +
+      (opts.note ? `Pesan: ${opts.note}\n` : "") +
+      `\nTolong cek lagi ya: ${opts.url}\n\nMakasih!\nTrexo`,
+    layout(`<b>Hai ${escapeHtml(n)}!</b><br><br>
+      <b>${escapeHtml(opts.ownerName)}</b> sudah memperbaiki <b>${escapeHtml(opts.taskName)}</b> sesuai catatanmu.
+      ${opts.note ? `<div style="margin:14px 0;padding:12px 14px;background:#e0f2fe;border-radius:10px;white-space:pre-wrap">${escapeHtml(opts.note)}</div>` : "<br><br>"}
+      Tolong cek lagi ya — kasih <b>Oke</b> kalau sudah sesuai, atau <b>Perlu revisi</b> lagi kalau masih ada yang kurang.<br><br>
+      ${button(opts.url, "Cek ulang")}<br><br>Makasih!`),
   );
 }

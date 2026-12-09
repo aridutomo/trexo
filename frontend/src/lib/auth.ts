@@ -23,7 +23,8 @@ function mysqlPoolFromURL(url: string) {
   });
 }
 
-const pool = mysqlPoolFromURL(process.env.DATABASE_URL as string);
+/** Pool MySQL bersama (better-auth + query server kecil, mis. email pemilik review). */
+export const pool = mysqlPoolFromURL(process.env.DATABASE_URL as string);
 
 /** Masa berlaku kode OTP login (menit). */
 export const OTP_EXPIRES_MINUTES = 10;

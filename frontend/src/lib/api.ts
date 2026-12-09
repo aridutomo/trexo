@@ -1,4 +1,6 @@
-import type { Comment, Notification, Project, Task, TaskStatus, TaskStep, Workspace } from "./types";
+import type {
+  Comment, Notification, Project, ReviewDetail, ReviewSummary, Task, TaskReview, TaskStatus, TaskStep, Workspace,
+} from "./types";
 
 // Typed browser client for business data. It calls the Next.js BFF at /api/v1/*
 // (src/app/api/v1/[...path]), which authenticates via better-auth and forwards
@@ -141,5 +143,21 @@ export const api = {
         "POST",
         `/notifications/${id}/dismiss`,
       ),
+  },
+
+  review: {
+    create: (
+      projectId: string,
+      input: { title: string; reviewerName: string; reviewerEmail?: string; taskIds: string[]; expiresInDays?: number },
+    ) => request<ReviewSummary>("POST", `/projects/${projectId}/reviews`, input),
+    list: (projectId?: string) =>
+      request<ReviewSummary[]>("GET", `/reviews${projectId ? `?projectId=${encodeURIComponent(projectId)}` : ""}`),
+    get: (id: string) => request<ReviewDetail>("GET", `/reviews/${id}`),
+    update: (id: string, patch: { status?: "open" | "closed"; extendDays?: number }) =>
+      request<ReviewDetail>("PATCH", `/reviews/${id}`, patch),
+    remove: (id: string) => request<{ id: string; deleted: boolean }>("DELETE", `/reviews/${id}`),
+    rereview: (id: string, itemId: string, note?: string) =>
+      request<ReviewDetail>("POST", `/reviews/${id}/items/${itemId}/rereview`, { note: note ?? "" }),
+    forTask: (taskId: string) => request<TaskReview[]>("GET", `/tasks/${taskId}/reviews`),
   },
 };

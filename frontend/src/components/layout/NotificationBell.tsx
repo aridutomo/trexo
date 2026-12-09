@@ -11,6 +11,7 @@ import {
   Bell,
   BellRing,
   CheckCheck,
+  ClipboardCheck,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -41,6 +42,14 @@ export function NotificationBell() {
   const markRead = useTrexo((s) => s.markNotificationRead);
   const markAllRead = useTrexo((s) => s.markAllNotificationsRead);
   const dismiss = useTrexo((s) => s.dismissNotification);
+
+  // Segarkan berkala (mis. hasil review masuk) selama tab terlihat.
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") void loadNotifications().catch(() => {});
+    }, 120_000);
+    return () => clearInterval(id);
+  }, [loadNotifications]);
 
   // Tutup panel saat klik di luar / tekan Escape (sama pola dengan Dropdown).
   useEffect(() => {
@@ -121,7 +130,7 @@ export function NotificationBell() {
             <ul className="scrollbar-thin max-h-[60vh] overflow-y-auto">
               {notifications.map((n) => {
                 const meta = NOTIF_SEVERITY_META[n.severity];
-                const Icon = SEVERITY_ICON[n.severity];
+                const Icon = n.type === "review_feedback" ? ClipboardCheck : SEVERITY_ICON[n.severity];
                 return (
                   <li key={n.id} className="group relative">
                     <button
@@ -148,6 +157,11 @@ export function NotificationBell() {
                           )}
                         </span>
                         <span className="line-clamp-1 text-xs text-muted-foreground">{n.body}</span>
+                        {n.type === "review_feedback" && (
+                          <span className={cn("mt-0.5 inline-block text-[11px] font-medium", meta.text)}>
+                            {formatRelative(n.createdAt)}
+                          </span>
+                        )}
                         {n.dueAt && (
                           <span className={cn("mt-0.5 inline-block text-[11px] font-medium", meta.text)}>
                             {formatRelative(n.dueAt)}

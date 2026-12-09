@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   BarChart3,
+  ClipboardCheck,
   Plus,
   ChevronsUpDown,
   Building2,
@@ -131,6 +132,12 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           label="Report"
           active={pathname.startsWith("/app/report")}
           onClick={() => nav("/app/report")}
+        />
+        <NavItem
+          icon={<ClipboardCheck className="h-4 w-4" />}
+          label="Review"
+          active={pathname.startsWith("/app/reviews")}
+          onClick={() => nav("/app/reviews")}
         />
       </nav>
 

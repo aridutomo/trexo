@@ -61,7 +61,8 @@ export type NotificationType =
   | "task_overdue"
   | "task_due_soon"
   | "task_assigned"
-  | "comment_mention";
+  | "comment_mention"
+  | "review_feedback";
 
 export type NotificationSeverity = "info" | "warning" | "urgent";
 
@@ -248,4 +249,102 @@ export const STATUS_FALLBACK_PROGRESS: Record<TaskStatus, number> = {
   in_progress: 50,
   review: 75,
   done: 100,
+};
+
+// ============================================================
+// Review eksternal (mirror tr_review* di backend)
+// ============================================================
+
+export type ReviewDecision = "pending" | "approved" | "revision";
+
+export interface ReviewSummary {
+  id: string;
+  token: string;
+  projectId: string;
+  projectName: string;
+  title: string;
+  reviewerName: string;
+  reviewerEmail?: string;
+  status: "open" | "closed";
+  expired: boolean;
+  expiresAt: string;
+  lastSubmittedAt?: string;
+  createdAt: string;
+  total: number;
+  approved: number;
+  revision: number;
+  pending: number;
+}
+
+export interface ReviewItem {
+  id: string;
+  taskId: string;
+  taskName: string;
+  taskStatus: TaskStatus;
+  decision: ReviewDecision;
+  note?: string;
+  decidedAt?: string;
+  round: number;
+}
+
+export interface ReviewFeedback {
+  id: string;
+  itemId: string;
+  taskName: string;
+  action: "approved" | "revision" | "rereview_requested";
+  note?: string;
+  actorType: "reviewer" | "owner";
+  actorName: string;
+  round: number;
+  createdAt: string;
+}
+
+export interface ReviewDetail extends ReviewSummary {
+  items: ReviewItem[];
+  feedback: ReviewFeedback[];
+}
+
+export interface TaskReview {
+  reviewId: string;
+  reviewTitle: string;
+  reviewerName: string;
+  reviewStatus: "open" | "closed";
+  expired: boolean;
+  itemId: string;
+  decision: ReviewDecision;
+  note?: string;
+  decidedAt?: string;
+  round: number;
+}
+
+export interface PublicReviewItem {
+  itemId: string;
+  taskName: string;
+  description: string;
+  taskStatus: TaskStatus;
+  steps: TaskStep[];
+  comments: { authorName: string; content: string; createdAt: string }[];
+  decision: ReviewDecision;
+  note?: string;
+  decidedAt?: string;
+  round: number;
+  ownerNote?: string;
+}
+
+export interface PublicReview {
+  title: string;
+  projectName: string;
+  ownerName: string;
+  reviewerName: string;
+  status: "open" | "closed";
+  expired: boolean;
+  expiresAt: string;
+  lastSubmittedAt?: string;
+  items: PublicReviewItem[];
+}
+
+export const DECISION_META: Record<ReviewDecision, { label: string; tone: "slate" | "emerald" | "amber" }> = {
+  pending: { label: "Menunggu", tone: "slate" },
+  approved: { label: "Oke", tone: "emerald" },
+  revision: { label: "Perlu revisi", tone: "amber" },
 };

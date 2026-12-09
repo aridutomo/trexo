@@ -22,6 +22,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { TaskSteps } from "@/components/task/TaskSteps";
 import { CommentSection } from "@/components/task/CommentSection";
+import { TaskReviewCard } from "@/components/review/TaskReviewCard";
 import { PriorityBadge } from "@/components/task/badges";
 import {
   DIFFICULTY_META,
@@ -164,6 +165,8 @@ export default function TaskDetailPage() {
 
         {/* Sidebar */}
         <div className="space-y-5">
+          <TaskReviewCard taskId={task.id} />
+
           {/* Progress */}
           <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
             <div className="flex items-center justify-between">

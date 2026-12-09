@@ -41,7 +41,7 @@ const (
 
 func IsValidNotificationType(s string) bool {
 	switch s {
-	case NtfTaskOverdue, NtfTaskDueSoon, NtfTaskAssigned, NtfCommentMention:
+	case NtfTaskOverdue, NtfTaskDueSoon, NtfTaskAssigned, NtfCommentMention, NtfReviewFeedback:
 		return true
 	}
 	return false
