@@ -197,3 +197,28 @@ export async function sendReviewFeedbackEmail(opts: {
       ${button(opts.url, "Lihat hasil review")}`),
   );
 }
+
+/** Ke reviewer: pemilik sudah memperbaiki item, mohon dicek ulang. */
+export async function sendRereviewEmail(opts: {
+  to: string;
+  reviewerName: string;
+  ownerName: string;
+  title: string;
+  taskName: string;
+  note: string;
+  url: string;
+}) {
+  const n = firstName(opts.reviewerName);
+  await send(
+    opts.to,
+    `Sudah diperbaiki, tolong cek lagi: ${opts.taskName}`,
+    `Hai ${n}!\n\n${opts.ownerName} sudah memperbaiki "${opts.taskName}" (${opts.title}) sesuai catatanmu.\n` +
+      (opts.note ? `Pesan: ${opts.note}\n` : "") +
+      `\nTolong cek lagi ya: ${opts.url}\n\nMakasih!\nTrexo`,
+    layout(`<b>Hai ${escapeHtml(n)}!</b><br><br>
+      <b>${escapeHtml(opts.ownerName)}</b> sudah memperbaiki <b>${escapeHtml(opts.taskName)}</b> sesuai catatanmu.
+      ${opts.note ? `<div style="margin:14px 0;padding:12px 14px;background:#e0f2fe;border-radius:10px;white-space:pre-wrap">${escapeHtml(opts.note)}</div>` : "<br><br>"}
+      Tolong cek lagi ya — kasih <b>Oke</b> kalau sudah sesuai, atau <b>Perlu revisi</b> lagi kalau masih ada yang kurang.<br><br>
+      ${button(opts.url, "Cek ulang")}<br><br>Makasih!`),
+  );
+}

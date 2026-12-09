@@ -16,7 +16,8 @@ import { Modal } from "@/components/ui/Modal";
 import { Textarea } from "@/components/ui/Input";
 import { reviewStateBadge } from "@/components/review/ReviewBadges";
 import { copyText, reviewLink } from "@/components/review/RequestReviewModal";
-import { sendReviewEmailAction } from "../actions";
+import { sendRereviewEmailAction, sendReviewEmailAction } from "../actions";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { cn, formatDate, formatRelative } from "@/lib/utils";
 
 const ACTION_LABEL = {
@@ -38,6 +39,7 @@ export default function ReviewDetailPage() {
   const [busy, setBusy] = useState("");
   const [rereview, setRereview] = useState<ReviewItem | null>(null);
   const [rereviewNote, setRereviewNote] = useState("");
+  const [rereviewMail, setRereviewMail] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const load = useCallback(() => {
@@ -187,7 +189,7 @@ export default function ReviewDetailPage() {
                         </Button>
                       )}
                       {it.decision === "revision" && (
-                        <Button size="sm" variant="outline" disabled={!!busy} onClick={() => { setRereview(it); setRereviewNote(""); }}>
+                        <Button size="sm" variant="outline" disabled={!!busy} onClick={() => { setRereview(it); setRereviewNote(""); setRereviewMail(true); }}>
                           <RotateCcw className="h-3.5 w-3.5" /> Sudah diperbaiki
                         </Button>
                       )}
@@ -252,7 +254,15 @@ export default function ReviewDetailPage() {
               loading={busy === "rr"}
               onClick={async () => {
                 const it = rereview!;
-                await run("rr", () => api.review.rereview(review.id, it.id, rereviewNote), `"${it.taskName}" dikirim ulang untuk direview.`);
+                const mail = rereviewMail && !!review.reviewerEmail;
+                await run("rr", async () => {
+                  const r = await api.review.rereview(review.id, it.id, rereviewNote);
+                  setReview(r);
+                  if (mail) {
+                    const m = await sendRereviewEmailAction(review.id, it.id, rereviewNote);
+                    if (!m.ok) throw new Error(m.error);
+                  }
+                }, mail ? `"${it.taskName}" dikirim ulang — ${review.reviewerName} sudah dikabari lewat email.` : `"${it.taskName}" dikirim ulang untuk direview. Kabari ${review.reviewerName} untuk membuka link-nya lagi.`);
                 setRereview(null);
               }}
             >
@@ -268,6 +278,12 @@ export default function ReviewDetailPage() {
           onChange={(e) => setRereviewNote(e.target.value)}
           rows={3}
         />
+        {review.reviewerEmail && (
+          <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-foreground" onClick={(e) => { e.preventDefault(); setRereviewMail((v) => !v); }}>
+            <Checkbox checked={rereviewMail} aria-label="Kabari lewat email" />
+            Kabari {review.reviewerName} lewat email ({review.reviewerEmail})
+          </label>
+        )}
         <p className="mt-2 text-xs text-muted-foreground">Kalau link sudah ditutup, link otomatis dibuka lagi.</p>
       </Modal>
 

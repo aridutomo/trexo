@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { Check, CheckCircle2, Circle, MessageSquare, PencilLine, Send, ThumbsUp } from "lucide-react";
+import { Check, CheckCircle2, Circle, Lock, MessageSquare, PencilLine, Send, ThumbsUp } from "lucide-react";
 import { TrexoWordmark } from "@/components/brand/TrexoLogo";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -22,9 +22,8 @@ async function call(token: string, init?: RequestInit): Promise<PublicReview> {
   return json as PublicReview;
 }
 
-function draftFrom(it: PublicReviewItem): Draft {
-  return { decision: it.decision === "pending" ? "" : it.decision, note: it.note ?? "" };
-}
+const emptyDraft: Draft = { decision: "", note: "" };
+const isLocked = (it: PublicReviewItem) => it.decision !== "pending";
 
 export default function PublicReviewPage() {
   const { token } = useParams<{ token: string }>();
@@ -33,11 +32,12 @@ export default function PublicReviewPage() {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<{ approved: number; revision: number } | null>(null);
+  const [showDetail, setShowDetail] = useState(false);
 
   const apply = useCallback((r: PublicReview) => {
     setReview(r);
-    setDrafts(Object.fromEntries(r.items.map((it) => [it.itemId, draftFrom(it)])));
+    setDrafts(Object.fromEntries(r.items.filter((it) => !isLocked(it)).map((it) => [it.itemId, { ...emptyDraft }])));
   }, []);
 
   useEffect(() => {
@@ -47,16 +47,10 @@ export default function PublicReviewPage() {
   // Item yang berubah dibanding data server (hanya ini yang dikirim).
   const changed = useMemo(() => {
     if (!review) return [];
-    return review.items.filter((it) => {
-      const d = drafts[it.itemId];
-      if (!d || !d.decision) return false;
-      const o = draftFrom(it);
-      return d.decision !== o.decision || d.note.trim() !== o.note.trim();
-    });
+    return review.items.filter((it) => !isLocked(it) && !!drafts[it.itemId]?.decision);
   }, [review, drafts]);
 
   const setDraft = (id: string, patch: Partial<Draft>) => {
-    setSent(false);
     setDrafts((ds) => ({ ...ds, [id]: { ...ds[id], ...patch } }));
   };
 
@@ -80,11 +74,18 @@ export default function PublicReviewPage() {
           })),
         }),
       });
+      const summary = {
+        approved: changed.filter((it) => drafts[it.itemId].decision === "approved").length,
+        revision: changed.filter((it) => drafts[it.itemId].decision === "revision").length,
+      };
       apply(r);
-      setSent(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setSent(summary);
+      setShowDetail(false);
+      window.scrollTo({ top: 0 });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal mengirim.");
+      // kemungkinan sebagian item sudah terkunci (mis. dikirim dari tab lain) -> segarkan
+      call(token).then(apply).catch(() => {});
     } finally {
       setSending(false);
     }
@@ -127,7 +128,33 @@ export default function PublicReviewPage() {
     );
   }
 
-  const done = review.items.filter((it) => it.decision !== "pending").length;
+  const done = review.items.filter(isLocked).length;
+  const pendingCount = review.items.length - done;
+  const waitingFix = review.items.filter((it) => it.decision === "revision").length;
+
+  if (sent && !showDetail) {
+    return shell(
+      <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-card">
+        <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-500" />
+        <h1 className="mt-4 text-2xl font-bold tracking-tight text-foreground">Terima kasih, {review.reviewerName}! 🙏</h1>
+        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+          Hasil review kamu sudah terkirim ke <b className="text-foreground">{review.ownerName}</b>
+          {sent.approved > 0 && <> — <b className="text-emerald-600">{sent.approved} oke</b></>}
+          {sent.revision > 0 && <>{sent.approved > 0 ? "," : " —"} <b className="text-amber-600">{sent.revision} perlu revisi</b></>}.
+        </p>
+        <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
+          {sent.revision > 0
+            ? `Item yang perlu revisi akan dikunci dulu sampai ${review.ownerName} memperbaikinya. Setelah itu kamu bisa cek lagi lewat link yang sama.`
+            : pendingCount > 0
+              ? `Masih ada ${pendingCount} item yang belum kamu nilai.`
+              : "Semua item sudah kamu nilai."}
+        </p>
+        <Button variant="outline" className="mt-6" onClick={() => setShowDetail(true)}>
+          {pendingCount > 0 ? "Lanjut menilai item lain" : "Lihat detail review"}
+        </Button>
+      </div>,
+    );
+  }
 
   return shell(
     <>
@@ -141,24 +168,25 @@ export default function PublicReviewPage() {
         </p>
         <p className="mt-3 rounded-xl bg-muted px-3.5 py-2.5 text-sm text-muted-foreground">
           Untuk tiap item pilih <b className="text-emerald-600">Oke</b> kalau sudah sesuai, atau <b className="text-amber-600">Perlu revisi</b> lalu tulis apa yang harus diperbaiki.
-          Kamu bisa mengisi sebagian dulu, lalu kembali lagi lewat link yang sama.
+          Setelah dikirim, penilaian terkunci sampai {review.ownerName} menindaklanjutinya. Kamu bisa mengisi sebagian dulu.
         </p>
       </div>
 
-      {sent && (
-        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+      {pendingCount === 0 && (
+        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
-            <b>Terima kasih! Hasil review sudah terkirim.</b>
-            <br />
-            {review.ownerName} sudah dapat notifikasinya. Kamu masih bisa mengubah penilaian selama link ini aktif.
+            {waitingFix > 0
+              ? <><b>Menunggu perbaikan dari {review.ownerName}.</b><br />Item yang kamu minta revisi akan bisa dinilai lagi setelah diperbaiki — buka lagi link ini nanti.</>
+              : <><b>Semua item sudah oke. Terima kasih!</b><br />Tidak ada lagi yang perlu kamu lakukan.</>}
           </div>
         </div>
       )}
 
       <div className="space-y-4">
         {review.items.map((it, idx) => {
-          const d = drafts[it.itemId] ?? draftFrom(it);
+          const locked = isLocked(it);
+          const d = locked ? { decision: it.decision as Draft["decision"], note: it.note ?? "" } : drafts[it.itemId] ?? emptyDraft;
           const doneSteps = it.steps.filter((s) => s.completed).length;
           return (
             <section
@@ -222,64 +250,90 @@ export default function PublicReviewPage() {
                 </details>
               )}
 
-              <div className="mt-5 border-t border-border pt-4">
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setDraft(it.itemId, { decision: "approved" })}
-                    className={cn(
-                      "flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors",
-                      d.decision === "approved"
-                        ? "border-emerald-500 bg-emerald-500 text-white"
-                        : "border-input text-foreground hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10",
-                    )}
-                  >
-                    <ThumbsUp className="h-4 w-4" /> Oke
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDraft(it.itemId, { decision: "revision" })}
-                    className={cn(
-                      "flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors",
-                      d.decision === "revision"
-                        ? "border-amber-500 bg-amber-500 text-white"
-                        : "border-input text-foreground hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10",
-                    )}
-                  >
-                    <PencilLine className="h-4 w-4" /> Perlu revisi
-                  </button>
+              {locked ? (
+                <div className="mt-5 border-t border-border pt-4">
+                  <div className={cn(
+                    "rounded-xl px-3.5 py-2.5 text-sm",
+                    it.decision === "approved"
+                      ? "bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200"
+                      : "bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200",
+                  )}>
+                    <span className="flex items-center gap-1.5 font-semibold">
+                      {it.decision === "approved" ? <ThumbsUp className="h-4 w-4" /> : <PencilLine className="h-4 w-4" />}
+                      {it.decision === "approved" ? "Kamu sudah memberi tanda Oke" : "Kamu minta revisi"}
+                      {it.decidedAt && <span className="font-normal opacity-70">· {formatRelative(it.decidedAt)}</span>}
+                    </span>
+                    {it.note && <p className="mt-1 whitespace-pre-wrap">{it.note}</p>}
+                  </div>
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Lock className="h-3.5 w-3.5" />
+                    {it.decision === "approved"
+                      ? "Selesai — tidak perlu dicek lagi."
+                      : `Terkunci sampai ${review.ownerName} selesai memperbaiki.`}
+                  </p>
                 </div>
-                {d.decision && (
-                  <textarea
-                    value={d.note}
-                    onChange={(e) => setDraft(it.itemId, { note: e.target.value })}
-                    maxLength={2000}
-                    rows={d.decision === "revision" ? 4 : 2}
-                    placeholder={d.decision === "revision"
-                      ? "Apa yang perlu diperbaiki? (wajib)"
-                      : "Catatan tambahan (opsional)"}
-                    className="mt-3 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  />
-                )}
-              </div>
+              ) : (
+              <div className="mt-5 border-t border-border pt-4">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setDraft(it.itemId, { decision: "approved" })}
+                      className={cn(
+                        "flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors",
+                        d.decision === "approved"
+                          ? "border-emerald-500 bg-emerald-500 text-white"
+                          : "border-input text-foreground hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10",
+                      )}
+                    >
+                      <ThumbsUp className="h-4 w-4" /> Oke
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDraft(it.itemId, { decision: "revision" })}
+                      className={cn(
+                        "flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors",
+                        d.decision === "revision"
+                          ? "border-amber-500 bg-amber-500 text-white"
+                          : "border-input text-foreground hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10",
+                      )}
+                    >
+                      <PencilLine className="h-4 w-4" /> Perlu revisi
+                    </button>
+                  </div>
+                  {d.decision && (
+                    <textarea
+                      value={d.note}
+                      onChange={(e) => setDraft(it.itemId, { note: e.target.value })}
+                      maxLength={2000}
+                      rows={d.decision === "revision" ? 4 : 2}
+                      placeholder={d.decision === "revision"
+                        ? "Apa yang perlu diperbaiki? (wajib)"
+                        : "Catatan tambahan (opsional)"}
+                      className="mt-3 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    />
+                  )}
+                </div>
+              )}
             </section>
           );
         })}
       </div>
 
       {/* Bar kirim */}
+      {pendingCount > 0 && (
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center">
           <p className={cn("flex-1 text-sm", error ? "text-rose-600" : "text-muted-foreground")}>
             {error || (changed.length
               ? `${changed.length} perubahan belum dikirim`
-              : done === review.items.length ? "Semua item sudah dinilai 👍" : "Pilih Oke / Perlu revisi pada tiap item")}
+              : "Pilih Oke / Perlu revisi, lalu kirim. Setelah dikirim penilaian tidak bisa diubah.")}
           </p>
           <Button onClick={submit} loading={sending} disabled={sending || changed.length === 0}>
             <Send className="h-4 w-4" /> Kirim hasil review
           </Button>
         </div>
       </div>
+      )}
     </>,
   );
 }

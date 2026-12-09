@@ -333,8 +333,9 @@ type SubmitResult struct {
 }
 
 // Submit menyimpan penilaian reviewer: update keputusan item, tulis riwayat,
-// set last_submitted_at. Item yang tidak berubah (keputusan & catatan sama)
-// dilewati agar riwayat tidak dobel. Semua dalam satu transaksi.
+// set last_submitted_at. Hanya item berstatus pending yang boleh dinilai —
+// setelah dinilai, item terkunci sampai pemilik minta review ulang. Semua
+// dalam satu transaksi (gagal satu = batal semua).
 func (s *ReviewStore) Submit(ctx context.Context, reviewID, reviewerName string, ds []Decision) (SubmitResult, error) {
 	var res SubmitResult
 	now := time.Now().UTC()
@@ -354,8 +355,10 @@ func (s *ReviewStore) Submit(ctx context.Context, reviewID, reviewerName string,
 				}
 				return err
 			}
-			if cur.Decision == d.Decision && cur.Note.String == d.Note {
-				continue
+			// Item yang sudah dinilai terkunci sampai pemilik menindaklanjuti
+			// ("Sudah diperbaiki" -> kembali pending). Approved = final.
+			if cur.Decision != domain.DecisionPending {
+				return domain.ErrValidation("Sebagian item sudah dinilai dan sedang menunggu tindak lanjut. Muat ulang halaman.")
 			}
 			if _, err := tx.ExecContext(ctx, `
 				UPDATE tr_review_item
