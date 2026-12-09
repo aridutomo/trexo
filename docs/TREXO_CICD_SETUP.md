@@ -1,245 +1,172 @@
-# 📘 Setup CI/CD Trexo dengan Jenkins
+# CI/CD Trexo — Staging & Production
 
-Panduan lengkap setup CI/CD untuk project Trexo menggunakan Jenkins di VPS dan trigger dari laptop.
+Trexo berjalan di **PC hosting** (bukan VPS — VPS `103.93.135.76` sudah tidak dipakai),
+dengan dua environment terpisah, sama seperti SEMU AMIS.
+
+| | Production | Staging |
+|---|---|---|
+| Domain | https://trexo.anaki.id | https://stg-trexo.anaki.id |
+| Branch | `main` | `develop` |
+| Jenkins job | `trexo` | `stg-trexo` |
+| Compose | `docker-compose.yml` (project `trexo-prod`) | `docker-compose.stg.yml` (project `stg-trexo`) |
+| Container | `trexo-frontend`, `trexo-backend` | `stg-trexo-frontend`, `stg-trexo-backend` |
+| Database | `trexo` (user `trexo_prod`) | `trexo_stg` (user `trexo_stg`) |
+| Checkout server | `/home/KAWALI/apps/trexo/production` | `/home/KAWALI/apps/trexo/staging` |
+| Secret server | `.env.production` di checkout | `.env.staging` di checkout |
+
+```
+Browser ─► Cloudflare ─► tunnel anaki-home ─► nginx-proxy ─► <prefix>-frontend:3000 (Next.js, better-auth)
+                                                                   │  BFF /api/v1/*
+                                                                   ▼
+                                                            <prefix>-backend:8080 (Go) ─► mysql-server
+```
+
+Dokumentasi infrastruktur lengkap (Nginx, tunnel, MySQL, Jenkins): `/home/KAWALI/README.md` di PC hosting.
 
 ---
 
-## 📋 Langkah-langkah Setup
-
-### 1. Setup Jenkins di VPS (Docker Container)
-
-Jika Jenkins sudah running di Docker, cek konfigurasinya:
+## 1. Alur kerja harian
 
 ```bash
-# Cek container Jenkins
-docker ps | grep jenkins
+# 1. Ambil perubahan terbaru (WAJIB bila bergantian device)
+git switch develop
+git pull --ff-only origin develop
 
-# Masuk ke container Jenkins (jika perlu)
-docker exec -it jenkins-container bash
+# 2. Coding & cek build
+(cd backend && go build ./... && go test ./...)
+(cd frontend && yarn build)
+
+# 3. Commit & push ke develop
+git add <file>
+git commit -m "feat: jelaskan perubahan"
+git push origin develop
+
+# 4. Deploy STAGING, tunggu selesai, lalu uji https://stg-trexo.anaki.id
+python tools/publish_trexo.py --stg --wait
 ```
 
-Pastikan Jenkins bisa akses ke directory project:
-```bash
-# Jenkins harus bisa akses /opt/projects/trexo
-ls -la /opt/projects/trexo
-```
+Bila staging sudah OK, samakan `main` dengan `develop`:
 
-### 2. Setup Jenkins Job
+- **Cara A (disarankan):** buka `https://github.com/aridutomo/trexo/compare/main...develop`
+  → **Create pull request** → **Merge pull request**.
+- **Cara B (terminal):**
+  ```bash
+  git fetch origin && git switch main && git pull --ff-only origin main
+  git merge --no-ff origin/develop -m "Merge develop into main"
+  git push origin main
+  git switch develop
+  ```
 
-1. **Buka Jenkins Dashboard**
-   - Buka browser: `http://your-vps-ip:8080`
-   - Login dengan akun admin
-
-2. **Buat Job Baru**
-   - Klik "New Item"
-   - Nama: `trexo`
-   - Tipe: "Pipeline"
-
-3. **Konfigurasi Pipeline**
-   - Scroll ke "Pipeline" section
-   - Definition: `Pipeline script from SCM`
-   - SCM: `Git`
-   - Repository URL: `https://github.com/username/trexo.git` (atau path lokal)
-   - Script Path: `Jenkinsfile`
-
-   ATAU gunakan "Pipeline script" dan paste isi Jenkinsfile langsung.
-
-4. **Save Job**
-
-### 3. Setup Jenkins Credentials (Wajib!)
-
-Untuk API token agar laptop bisa trigger Jenkins:
-
-1. **Login ke Jenkins** → Klik username (pojok kanan atas)
-2. **Configure** → Scroll ke "API Token"
-3. **Add new Token** → Beri nama (misal: `laptop-deploy`)
-4. **Generate** → **Copy token yang muncul** (hanya muncul sekali!)
-
-### 4. Setup di Laptop
-
-#### A. Copy publish script ke laptop:
+Lalu deploy PRODUCTION:
 
 ```bash
-# Di laptop, copy file ini dari server:
-scp user@vps-ip:/home/aridutomo/publish_trexo.py ./
+python tools/publish_trexo.py --wait        # tanpa --stg = production
+python tools/publish_trexo.py --status      # status build terakhir
 ```
 
-#### B. Buat .env file:
-
-```bash
-# Buat .env dari template (template ada di tools/.env.example)
-cp tools/.env.example .env
-
-# Edit .env dengan konfigurasi yang benar:
-nano .env
-```
-
-Isi `.env`:
-```env
-JENKINS_URL=http://your-vps-ip:8080
-JENKINS_USER=admin
-JENKINS_TOKEN=token-dari-langkah-3
-```
-
-> ⚠️ **Penting:** Jangan pernah hardcode token langsung di `publish_trexo.py` dan
-> jangan commit file `.env`. File `.env` sudah di-ignore oleh `.gitignore`.
-
-#### C. Install dependencies (jika belum):
-
-```bash
-pip install requests
-# Atau
-pip3 install requests
-```
-
-### 5. Gunakan Script Publish
-
-#### Test koneksi:
-```bash
-python publish_trexo.py --test
-```
-
-#### Deploy/Trigger Jenkins:
-```bash
-# Cara 1: Trigger saja (cepat)
-python publish_trexo.py
-
-# Cara 2: Trigger + tunggu selesai + lihat progress
-python publish_trexo.py --wait
-
-# Cara 3: Cek status build terakhir
-python publish_trexo.py --status
-```
+Aturan:
+- Commit hanya di `develop`; `main` hanya berubah lewat merge dari `develop`.
+- Uji di staging dulu sebelum production.
+- Migrasi DB (`backend/db/migrations`) jalan otomatis saat backend start. Migrasi pertama kali
+  dijalankan di staging, jadi kesalahan ketahuan sebelum menyentuh data production.
 
 ---
 
-## 🔧 File yang Ditambahkan di Project Trexo
+## 2. Setup device baru (sekali per device)
 
-Setelah setup, project trexo akan memiliki file tambahan:
+### 2.1 SSH key GitHub
 
-```
-trexo/
-├── Jenkinsfile           # Pipeline definition untuk Jenkins
-├── scripts/
-│   └── deploy.sh         # Script deployment manual (opsional)
-└── ... (file lain tetap sama)
-```
-
----
-
-## 🔄 Flow CI/CD
-
-```
-Laptop Anda                    VPS (Jenkins)                VPS (Production)
-     │                              │                             │
-     │  publish_trexo.py           │                             │
-     │────────────────────────────>│                             │
-     │  (HTTP POST trigger)        │                             │
-     │                              │                             │
-     │                              │  docker build backend      │
-     │                              │────────────────────────────>│
-     │                              │  docker build frontend     │
-     │                              │────────────────────────────>│
-     │                              │                             │
-     │                              │  docker compose up -d       │
-     │                              │────────────────────────────>│
-     │                              │                             │
-     │                              │  health check              │
-     │                              │<────────────────────────────│
-     │                              │                             │
-     │  Build status                │                             │
-     │<─────────────────────────────│                             │
-     │                              │                             │
-     ▼                              ▼                             ▼
-```
-
----
-
-## 🛠️ Troubleshooting
-
-### Error: "Connection failed"
-- Pastikan Jenkins running di VPS: `docker ps | grep jenkins`
-- Cek firewall: `sudo ufw allow 8080` (atau port Jenkins)
-- Cek JENKINS_URL di .env - harus full URL dengan http:// atau https://
-
-### Error: "401 Unauthorized"
-- Cek JENKINS_USER dan JENKINS_TOKEN di .env
-- Pastikan token benar-benar dari step "Add new Token"
-
-### Error: "404 Not Found" saat trigger
-- Pastikan nama job di Jenkins sama dengan `JOB_NAME` di script
-- Default job name: `trexo`
-
-### Build gagal di Jenkins
-- Cek Jenkins console output
-- Pastikan Docker running di VPS: `docker ps`
-- Pastikan user Jenkins bisa akses `/opt/projects/trexo`
-
-### Permission denied untuk deploy.sh
 ```bash
-# Di VPS, beri permission execute
-chmod +x /opt/projects/trexo/scripts/deploy.sh
+ssh-keygen -t ed25519 -C "trexo-<nama-device>"
+cat ~/.ssh/id_ed25519.pub     # tempel di github.com → Settings → SSH and GPG keys → New SSH key
+ssh -T git@github.com         # "Hi aridutomo! ..." = berhasil
+```
+
+Satu key per device; jangan menyalin private key antar device.
+
+### 2.2 Clone
+
+```bash
+git clone git@github.com:aridutomo/trexo.git
+cd trexo
+git switch develop
+git config user.name "Ari Dwi Utomo"
+git config user.email "124109277+aridutomo@users.noreply.github.com"
+```
+
+### 2.3 Token Jenkins (untuk publish)
+
+1. Login `https://jenkins.anaki.id` → klik nama user → **Security / Configure** → **API Token**
+   → **Add new Token** → nama device (mis. `laptop-kantor`) → **Generate** → salin (hanya tampil sekali).
+2. Buat `.env` di root repo (sudah di-ignore Git):
+   ```bash
+   cp tools/.env.example .env
+   ```
+   ```dotenv
+   JENKINS_URL=https://jenkins.anaki.id
+   JENKINS_USER=<username-jenkins>
+   JENKINS_TOKEN=<token>
+   ```
+3. Tes:
+   ```bash
+   pip install requests
+   python tools/publish_trexo.py --test     # harus "Connection successful", job trexo & stg-trexo terlihat
+   ```
+
+Satu token per device; bila device hilang cukup token itu yang dicabut.
+
+### 2.4 Menjalankan lokal
+
+Lihat `README.md` (bagian *Menjalankan (lokal)*) dan `docs/LOCAL_STG_PROD.md`.
+
+---
+
+## 3. Di PC hosting (referensi admin)
+
+### File & lokasi
+
+| Lokasi | Isi |
+|---|---|
+| `/home/KAWALI/infra/jenkins/pipelines/deploy-trexo.sh` | Script deploy: cek checkout bersih & branch benar → `git merge --ff-only` → `docker compose up -d --build --wait` → health check |
+| `/home/KAWALI/infra/compose/trexo-production.yml` | Override: DSN `trexo_prod`, network `db-network` |
+| `/home/KAWALI/infra/compose/trexo-staging.yml` | Override: DSN `trexo_stg`, network `db-network` |
+| `/home/KAWALI/infra/mysql/app-users.env` | `TREXO_PROD_DB_PASSWORD`, `TREXO_STG_DB_PASSWORD` |
+| `/home/KAWALI/apps/trexo/<env>/.env.<env>` | `BETTER_AUTH_SECRET` (beda per environment), `GO_API_KEY`, `BFF_API_KEYS` |
+| `/home/KAWALI/infra/nginx/conf.d/trexo.conf`, `stg-trexo.conf` | Routing domain → container frontend |
+
+### Deploy manual (tanpa Jenkins)
+
+```bash
+bash /home/KAWALI/infra/jenkins/pipelines/deploy-trexo.sh staging      # atau production
+```
+
+### Cek kesehatan
+
+```bash
+docker ps --filter name=trexo
+docker exec stg-trexo-backend wget -qO- http://127.0.0.1:8080/healthz
+curl -I https://stg-trexo.anaki.id
+docker logs --tail 50 stg-trexo-frontend
+```
+
+### Backup DB sebelum deploy production
+
+```bash
+docker exec mysql-server sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction trexo' \
+  > /home/KAWALI/backups/mysql/trexo-$(date +%Y%m%d-%H%M).sql
 ```
 
 ---
 
-## 📝 Environment Variables di VPS
+## 4. Troubleshooting
 
-Jenkins memerlukan environment variables untuk deployment. Setup di Jenkins:
-
-1. **Jenkins Dashboard → Manage Jenkins → Credentials**
-2. **Add Credentials** untuk:
-   - `MYSQL_ROOT_PASSWORD`: MySQL password
-   - `BETTER_AUTH_SECRET`: Secret untuk better-auth
-   - `GO_API_KEY`: API key untuk backend
-
-Atau set langsung di docker-compose.yml atau .env file di VPS.
-
----
-
-## 🚀 Deploy Manual (Tanpa Jenkins)
-
-Jika ingin deploy manual tanpa Jenkins:
-
-```bash
-# SSH ke VPS
-ssh user@vps-ip
-
-# Navigate ke project
-cd /opt/projects/trexo
-
-# Pull latest changes (jika ada git)
-git pull origin main
-
-# Deploy dengan script
-bash scripts/deploy.sh
-
-# Atau langsung dengan docker compose
-docker compose up -d --build
-```
-
----
-
-## ✅ Checklist Setup
-
-- [ ] Jenkins running di Docker di VPS
-- [ ] Jenkins job "trexo" sudah dibuat
-- [ ] Jenkinsfile ada di root project trexo
-- [ ] API token sudah dibuat dan dicopy
-- [ ] publish_trexo.py ada di laptop
-- [ ] .env file di laptop sudah diisi dengan konfigurasi yang benar
-- [ ] Test koneksi berhasil (`--test`)
-- [ ] Pertama deploy berhasil
-
----
-
-## 📞 Commands Quick Reference
-
-| Command | Deskripsi |
-|---------|-----------|
-| `python publish_trexo.py --test` | Test koneksi ke Jenkins |
-| `python publish_trexo.py --status` | Cek status build terakhir |
-| `python publish_trexo.py` | Trigger deploy (cepat) |
-| `python publish_trexo.py --wait` | Trigger + tunggu + lihat progress |
-
-Happy Deploying! 🚀
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Halaman "Sedang ada pembaruan" | Container frontend mati / sedang deploy | `docker ps --filter name=trexo`, `docker logs <container>` |
+| Deploy gagal "memiliki perubahan lokal" | Ada file diubah langsung di checkout server | `git status` di `/home/KAWALI/apps/trexo/<env>`; pindahkan perubahan lewat GitHub |
+| Deploy gagal "ada di branch X" | Checkout server di branch yang salah | production harus `main`, staging harus `develop` (`git switch <branch>`) |
+| `publish_trexo.py`: 401 | Token salah / dicabut | Buat token baru (§2.3) |
+| `publish_trexo.py`: timeout | PC hosting / tunnel mati | Nyalakan PC; `systemctl --user status cloudflared` |
+| Login gagal setelah ganti secret | `BETTER_AUTH_SECRET` berubah → sesi lama tidak valid | Login ulang; jangan ganti secret production tanpa alasan |
+| Backend crash: `Dirty database version N` | Migrasi gagal di tengah | Perbaiki SQL, lalu `UPDATE schema_migrations SET dirty=0, version=N-1` dan deploy ulang |
+| `git push` ditolak | Device lain push duluan | `git pull --rebase origin develop`, lalu push lagi |
