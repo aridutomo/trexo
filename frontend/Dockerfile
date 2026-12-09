@@ -15,6 +15,11 @@ ENV DATABASE_URL=mysql://trexo:trexo@localhost:3306/trexo
 ENV BETTER_AUTH_SECRET=build-time-secret-only
 ENV BETTER_AUTH_URL=http://localhost:3000
 
+# Penanda environment (production | staging), di-inline ke bundle saat build.
+# Staging mengirim build-arg ini dari docker-compose.stg.yml -> banner STAGING muncul.
+ARG NEXT_PUBLIC_APP_ENV=production
+ENV NEXT_PUBLIC_APP_ENV=$NEXT_PUBLIC_APP_ENV
+
 RUN yarn build
 
 # Stage 3: Production runner

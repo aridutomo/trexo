@@ -38,6 +38,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_APP_ENV: staging   # tampilkan banner STAGING
     container_name: stg-trexo-frontend
     restart: unless-stopped
     depends_on:
