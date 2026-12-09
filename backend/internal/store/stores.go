@@ -17,6 +17,7 @@ type Stores struct {
 	Step         *StepStore
 	Comment      *CommentStore
 	Notification *NotificationStore
+	Review       *ReviewStore
 }
 
 func NewStores(db *sqlx.DB) *Stores {
@@ -28,6 +29,7 @@ func NewStores(db *sqlx.DB) *Stores {
 		Step:         &StepStore{DB: db},
 		Comment:      &CommentStore{DB: db},
 		Notification: &NotificationStore{DB: db},
+		Review:       &ReviewStore{DB: db},
 	}
 }
 

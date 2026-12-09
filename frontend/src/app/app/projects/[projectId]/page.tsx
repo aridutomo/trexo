@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Plus, List, Columns3, ArrowLeft, FolderKanban } from "lucide-react";
+import { Plus, List, Columns3, ArrowLeft, FolderKanban, ClipboardCheck } from "lucide-react";
 import { useTrexo } from "@/lib/store";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { KanbanBoard } from "@/components/kanban/KanbanBoard";
 import { TaskListView } from "@/components/task/TaskListView";
 import { AddTaskModal } from "@/components/task/AddTaskModal";
+import { RequestReviewModal } from "@/components/review/RequestReviewModal";
 import { STATUS_META, STATUS_ORDER, type TaskStatus } from "@/lib/types";
 
 const statusTone: Record<TaskStatus, "slate" | "blue" | "amber" | "emerald"> = {
@@ -38,6 +39,7 @@ export default function ProjectPage() {
   );
 
   const [view, setView] = useState<View>("kanban");
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [defaultStatus, setDefaultStatus] = useState<TaskStatus>("todo");
 
@@ -115,6 +117,10 @@ export default function ProjectPage() {
                   { value: "list", label: <><List className="h-4 w-4" /> List</> },
                 ]}
               />
+              <Button variant="outline" onClick={() => setReviewOpen(true)} title="Minta review ke orang lain">
+                <ClipboardCheck className="h-4 w-4" />
+                <span className="hidden sm:inline">Minta Review</span>
+              </Button>
               <Button onClick={() => openAdd()}>
                 <Plus className="h-4 w-4" />
                 <span className="hidden sm:inline">Add Task</span>
@@ -147,6 +153,13 @@ export default function ProjectPage() {
         onClose={() => setModalOpen(false)}
         projectId={project.id}
         defaultStatus={defaultStatus}
+      />
+      <RequestReviewModal
+        open={reviewOpen}
+        onClose={() => setReviewOpen(false)}
+        projectId={project.id}
+        projectName={project.name}
+        tasks={projectTasks}
       />
     </div>
   );

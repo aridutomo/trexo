@@ -78,6 +78,24 @@ func NewRouter(s *store.Stores, cfg *config.Config) *gin.Engine {
 		v1.POST("/notifications/read-all", api.MarkAllRead)
 		v1.POST("/notifications/:id/read", api.MarkRead)
 		v1.POST("/notifications/:id/dismiss", api.DismissNotification)
+
+		// Review eksternal (pemilik).
+		v1.POST("/projects/:id/reviews", api.CreateReview)
+		v1.GET("/reviews", api.ListReviews)
+		v1.GET("/reviews/:id", api.GetReview)
+		v1.PATCH("/reviews/:id", api.UpdateReview)
+		v1.DELETE("/reviews/:id", api.DeleteReview)
+		v1.POST("/reviews/:id/items/:itemId/rereview", api.RequestRereview)
+		v1.GET("/tasks/:id/reviews", api.TaskReviews)
+	}
+
+	// Publik: reviewer tanpa akun, akses hanya dengan token link. Tetap di balik
+	// API key BFF (Next.js /api/public/review/* yang memanggil ini).
+	pub := r.Group("/api/public")
+	pub.Use(middleware.APIKey(cfg.BFFAPIKeys))
+	{
+		pub.GET("/reviews/:token", api.PublicGetReview)
+		pub.POST("/reviews/:token", api.PublicSubmitReview)
 	}
 
 	r.NoRoute(func(c *gin.Context) { respond.Error(c, domain.ErrNotFound("Route not found.")) })
