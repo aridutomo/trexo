@@ -2,6 +2,7 @@
 
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { allow } from "@/lib/rate-limit";
 
 // NOTE on cookies: the nextCookies() plugin in src/lib/auth.ts reads/writes
 // the session cookie via Next's cookies() API, so these server actions set
@@ -11,6 +12,12 @@ export type AuthMode = "login" | "register";
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TOO_MANY = "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.";
+
+async function clientIp() {
+  const h = await headers();
+  return (h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0] || "unknown").trim();
+}
 
 async function findUser(email: string) {
   const ctx = await auth.$context;
@@ -30,6 +37,16 @@ export async function sendOtpAction(mode: AuthMode, rawEmail: string, rawName = 
   if (!EMAIL_RE.test(email)) return { ok: false, error: "Email tidak valid." };
   if (mode === "register" && name.length < 2) return { ok: false, error: "Nama minimal 2 karakter." };
 
+  // Maks 3 kode/menit per IP, dan per email maks 1 per 30 detik & 6 per jam.
+  const ip = await clientIp();
+  if (
+    !allow(`otp-ip:${ip}`, 3, 60_000) ||
+    !allow(`otp-email-burst:${email}`, 1, 30_000) ||
+    !allow(`otp-email-hour:${email}`, 6, 3_600_000)
+  ) {
+    return { ok: false, error: TOO_MANY };
+  }
+
   try {
     const user = await findUser(email);
     if (mode === "login" && !user) {
@@ -42,13 +59,13 @@ export async function sendOtpAction(mode: AuthMode, rawEmail: string, rawName = 
       return { ok: false, error: "Akun Anda dinonaktifkan." };
     }
 
-    await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
+    await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" }, headers: await headers() });
     return { ok: true };
   } catch (err) {
     console.error("[sendOtp]", err);
     const msg = err instanceof Error ? err.message : "";
     if (/too many|rate/i.test(msg)) {
-      return { ok: false, error: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." };
+      return { ok: false, error: TOO_MANY };
     }
     return { ok: false, error: "Gagal mengirim kode. Coba lagi beberapa saat lagi." };
   }
@@ -62,9 +79,14 @@ export async function verifyOtpAction(rawEmail: string, rawOtp: string, rawName 
 
   if (!EMAIL_RE.test(email)) return { ok: false, error: "Email tidak valid." };
   if (otp.length !== 6) return { ok: false, error: "Kode terdiri dari 6 angka." };
+  if (!allow(`verify-ip:${await clientIp()}`, 10, 60_000)) return { ok: false, error: TOO_MANY };
 
   try {
-    await auth.api.signInEmailOTP({ body: { email, otp, ...(name ? { name } : {}) } });
+    // headers diteruskan supaya sesi mencatat IP & perangkat (dipakai email "selamat datang kembali").
+    await auth.api.signInEmailOTP({
+      body: { email, otp, ...(name ? { name } : {}) },
+      headers: await headers(),
+    });
     return { ok: true };
   } catch (err) {
     console.error("[verifyOtp]", err);
