@@ -20,7 +20,7 @@ import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ProgressRing } from "@/components/ui/Progress";
-import { ListGroup, ListRow, SelectRow } from "@/components/ui/ListRow";
+import { ListGroup, ListRow, SelectRow, type PickerOption } from "@/components/ui/ListRow";
 import { Switch } from "@/components/ui/Switch";
 import { TaskSteps } from "@/components/task/TaskSteps";
 import { CommentSection } from "@/components/task/CommentSection";
@@ -38,6 +38,45 @@ import {
   type TaskSource,
 } from "@/lib/types";
 import { cn, computeProgress, formatDate, formatRelative, isOverdue } from "@/lib/utils";
+
+const PRIORITY_HINT: Record<TaskPriority, [string, string]> = {
+  low: ["Bisa dikerjakan nanti", "bg-blue-500"],
+  medium: ["Kerjakan sesuai jadwal", "bg-amber-500"],
+  high: ["Dahulukan dari yang lain", "bg-orange-500"],
+  urgent: ["Harus segera ditangani", "bg-rose-500"],
+};
+const PRIORITY_OPTIONS: PickerOption<TaskPriority>[] = PRIORITY_ORDER.map((p) => ({
+  value: p,
+  label: PRIORITY_META[p].label,
+  hint: PRIORITY_HINT[p][0],
+  dot: PRIORITY_HINT[p][1],
+  badge: cn(PRIORITY_META[p].bg, PRIORITY_META[p].text),
+}));
+
+const DIFFICULTY_HINT: Record<TaskDifficulty, [string, string]> = {
+  easy: ["Cepat selesai, minim kendala", "bg-emerald-500"],
+  medium: ["Butuh waktu & perhatian", "bg-amber-500"],
+  hard: ["Kompleks, perlu riset atau bantuan", "bg-rose-500"],
+};
+const DIFFICULTY_OPTIONS: PickerOption<TaskDifficulty>[] = (["easy", "medium", "hard"] as const).map((d) => ({
+  value: d,
+  label: DIFFICULTY_META[d].label,
+  hint: DIFFICULTY_HINT[d][0],
+  dot: DIFFICULTY_HINT[d][1],
+  badge: cn(DIFFICULTY_META[d].bg, DIFFICULTY_META[d].text),
+}));
+
+const SOURCE_HINT: Record<TaskSource, [string, string]> = {
+  own_idea: ["Inisiatif dari diri sendiri", "bg-sky-500"],
+  user_request: ["Diminta oleh user / atasan", "bg-violet-500"],
+};
+const SOURCE_OPTIONS: PickerOption<TaskSource>[] = (["own_idea", "user_request"] as const).map((s) => ({
+  value: s,
+  label: SOURCE_META[s].label,
+  hint: SOURCE_HINT[s][0],
+  dot: SOURCE_HINT[s][1],
+  badge: cn(SOURCE_META[s].bg, SOURCE_META[s].text),
+}));
 
 /** Textarea yang tingginya mengikuti isi (judul & deskripsi). */
 function useAutoGrow(value: string) {
@@ -130,7 +169,7 @@ export default function TaskDetailPage() {
           iconClassName="bg-rose-500 text-white"
           label="Prioritas"
           value={task.priority}
-          options={PRIORITY_ORDER.map((p) => ({ value: p, label: PRIORITY_META[p].label }))}
+          options={PRIORITY_OPTIONS}
           onChange={(v) => updateTask(task.id, { priority: v })}
         />
         <SelectRow<TaskDifficulty>
@@ -138,7 +177,7 @@ export default function TaskDetailPage() {
           iconClassName="bg-amber-500 text-white"
           label="Kesulitan"
           value={task.difficulty}
-          options={(["easy", "medium", "hard"] as const).map((d) => ({ value: d, label: DIFFICULTY_META[d].label }))}
+          options={DIFFICULTY_OPTIONS}
           onChange={(v) => updateTask(task.id, { difficulty: v })}
         />
         <SelectRow<TaskSource>
@@ -146,7 +185,7 @@ export default function TaskDetailPage() {
           iconClassName="bg-sky-500 text-white"
           label="Sumber ide"
           value={task.source}
-          options={(["own_idea", "user_request"] as const).map((s) => ({ value: s, label: SOURCE_META[s].label }))}
+          options={SOURCE_OPTIONS}
           onChange={(v) => updateTask(task.id, { source: v })}
         />
         <ListRow icon={<FileText />} iconClassName="bg-violet-500 text-white" label="Ada dokumen">
