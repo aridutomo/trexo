@@ -54,7 +54,7 @@ export function Topbar({
 
           <button
             onClick={onOpenPalette}
-            className="hidden h-10 w-80 cursor-pointer items-center gap-2.5 rounded-full bg-muted/80 px-4 text-sm text-muted-foreground transition-colors hover:bg-muted lg:flex"
+            className="hidden h-10 w-80 cursor-pointer items-center gap-2.5 rounded-lg bg-muted/80 px-4 text-sm text-muted-foreground transition-colors hover:bg-muted lg:flex"
             aria-label="Buka pencarian (Ctrl+K)"
           >
             <Search className="h-4 w-4" />

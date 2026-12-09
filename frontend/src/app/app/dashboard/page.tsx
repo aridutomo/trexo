@@ -98,7 +98,7 @@ export default function DashboardPage() {
         <div className="space-y-7 lg:col-span-8">
           {/* Hero */}
           <section
-            className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-brand-500 via-brand-600 to-indigo-700 p-5 text-white shadow-glow sm:p-7"
+            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 via-brand-600 to-indigo-700 p-5 text-white shadow-glow sm:p-7"
             aria-label="Ringkasan"
           >
             <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/10 blur-2xl" aria-hidden />
@@ -115,7 +115,7 @@ export default function DashboardPage() {
                     : <>Ada <b className="text-white">{active} task aktif</b>{overdueCount > 0 && <>, <b className="text-white">{overdueCount} terlambat</b></>}.</>}
                 </p>
                 {activeWorkspace && (
-                  <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur">
+                  <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur">
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: activeWorkspace.color }} aria-hidden />
                     {activeWorkspace.name}
                   </span>
@@ -238,7 +238,7 @@ export default function DashboardPage() {
               action={
                 <Link
                   href="/app/projects"
-                  className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10"
+                  className="inline-flex h-9 items-center gap-1 rounded-lg px-3 text-[13px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10"
                 >
                   Semua <ArrowRight className="h-3.5 w-3.5" />
                 </Link>

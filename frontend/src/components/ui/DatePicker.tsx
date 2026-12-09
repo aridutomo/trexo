@@ -189,7 +189,7 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => selectDay(new Date())}
-              className="min-h-[36px] cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="min-h-[36px] cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               Hari ini
             </button>
@@ -200,7 +200,7 @@ export function DatePicker({
                   onChange(undefined);
                   setOpen(false);
                 }}
-                className="min-h-[36px] cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                className="min-h-[36px] cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
               >
                 Hapus
               </button>

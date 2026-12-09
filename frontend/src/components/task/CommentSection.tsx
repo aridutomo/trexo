@@ -40,12 +40,12 @@ export function CommentSection({ taskId }: { taskId: string }) {
       : { name: "Anggota Tim", color: "#64748b", self: false };
 
   return (
-    <section className="rounded-[28px] bg-card p-5 shadow-card sm:p-6" aria-label="Komentar">
+    <section className="rounded-3xl bg-card p-5 shadow-card sm:p-6" aria-label="Komentar">
       <h2 className="mb-4 flex items-center gap-2 text-[15px] font-bold text-foreground">
         <MessageSquare className="h-[18px] w-[18px] text-muted-foreground" aria-hidden />
         Komentar
         {taskComments.length > 0 && (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground">
+          <span className="rounded-lg bg-muted px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground">
             {taskComments.length}
           </span>
         )}
@@ -76,7 +76,7 @@ export function CommentSection({ taskId }: { taskId: string }) {
                     </button>
                   )}
                 </div>
-                <div className="mt-1 whitespace-pre-wrap break-words rounded-2xl rounded-tl-md bg-muted px-3.5 py-2.5 text-[15px] leading-relaxed text-foreground">
+                <div className="mt-1 whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-muted px-3.5 py-2.5 text-[15px] leading-relaxed text-foreground">
                   {c.content}
                 </div>
               </div>

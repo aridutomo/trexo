@@ -96,10 +96,10 @@ export default function ProjectPage() {
   return (
     <div className="mx-auto max-w-[1400px] px-4 pt-4 lg:px-8 lg:pt-8">
       {/* Header project */}
-      <section className="mb-5 rounded-[28px] bg-card p-5 shadow-card sm:p-6">
+      <section className="mb-5 rounded-3xl bg-card p-5 shadow-card sm:p-6">
         <div className="flex items-start gap-4">
           <span
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] text-3xl"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-3xl"
             style={{ backgroundColor: `${project.color}22` }}
             aria-hidden
           >
@@ -160,14 +160,14 @@ export default function ProjectPage() {
                 aria-selected={on}
                 onClick={() => setFilter(f.value)}
                 className={cn(
-                  "flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold transition-all duration-200",
+                  "flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-all duration-200",
                   on ? "bg-foreground text-background" : "bg-card text-muted-foreground shadow-soft"
                 )}
               >
                 {f.label}
                 <span
                   className={cn(
-                    "min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[11px] font-bold tabular-nums",
+                    "min-w-[22px] rounded-lg px-1.5 py-0.5 text-center text-[11px] font-bold tabular-nums",
                     on ? "bg-background/20 text-background" : "bg-muted text-muted-foreground"
                   )}
                 >

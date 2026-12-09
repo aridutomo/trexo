@@ -93,7 +93,7 @@ export function StatusPill({
       onClick={onClick}
       aria-label={onClick ? `Status: ${STATUS_META[status].label}. Ketuk untuk mengubah` : undefined}
       className={cn(
-        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold",
+        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold",
         STATUS_TINT[status].soft,
         onClick && "relative cursor-pointer transition-transform active:scale-95 before:absolute before:-inset-2 before:content-['']",
         className

@@ -96,7 +96,7 @@ export default function PublicReviewPage() {
       <header className="glass-bg sticky top-0 z-20 border-b border-border/60 pt-safe">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
           <TrexoWordmark className="h-6" />
-          <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">Review pekerjaan</span>
+          <span className="rounded-lg bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">Review pekerjaan</span>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 pb-40 pt-5">{children}</main>
@@ -105,7 +105,7 @@ export default function PublicReviewPage() {
 
   if (loadError) {
     return shell(
-      <div className="rounded-[28px] bg-card p-8 text-center shadow-card">
+      <div className="rounded-3xl bg-card p-8 text-center shadow-card">
         <p className="text-lg font-bold text-foreground">Link tidak bisa dibuka</p>
         <p className="mt-1 text-sm text-muted-foreground">{loadError}</p>
       </div>,
@@ -114,14 +114,14 @@ export default function PublicReviewPage() {
   if (!review)
     return shell(
       <div className="space-y-4" aria-busy="true" aria-label="Memuat">
-        <div className="skeleton h-28 rounded-[28px]" />
-        <div className="skeleton h-64 rounded-[28px]" />
+        <div className="skeleton h-28 rounded-3xl" />
+        <div className="skeleton h-64 rounded-3xl" />
       </div>,
     );
 
   if (review.status === "closed" || review.expired) {
     return shell(
-      <div className="rounded-[28px] bg-card p-8 text-center shadow-card">
+      <div className="rounded-3xl bg-card p-8 text-center shadow-card">
         <p className="text-lg font-bold text-foreground">{review.title}</p>
         <p className="mt-2 text-sm text-muted-foreground">
           {review.expired
@@ -140,7 +140,7 @@ export default function PublicReviewPage() {
 
   if (sent && !showDetail) {
     return shell(
-      <div className="animate-scale-in rounded-[28px] bg-card px-6 py-10 text-center shadow-card">
+      <div className="animate-scale-in rounded-3xl bg-card px-6 py-10 text-center shadow-card">
         <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/10 animate-pop"><CheckCircle2 className="h-11 w-11 text-emerald-500" /></span>
         <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-foreground">Terima kasih, {review.reviewerName}! 🙏</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
@@ -199,7 +199,7 @@ export default function PublicReviewPage() {
               key={it.itemId}
               id={`item-${it.itemId}`}
               className={cn(
-                "rounded-[28px] bg-card p-5 shadow-card ring-2 transition-colors sm:p-6",
+                "rounded-3xl bg-card p-5 shadow-card ring-2 transition-colors sm:p-6",
                 d.decision === "approved" ? "ring-emerald-400/70 dark:ring-emerald-500/40"
                   : d.decision === "revision" ? "ring-amber-400/70 dark:ring-amber-500/40" : "ring-transparent",
               )}
@@ -328,7 +328,7 @@ export default function PublicReviewPage() {
       {/* Bar kirim */}
       {pendingCount > 0 && (
       <div className="fixed inset-x-0 bottom-0 z-20 px-3 mb-safe">
-        <div className="glass mx-auto flex max-w-3xl flex-col gap-2 rounded-[26px] p-3 shadow-float ring-1 ring-black/5 dark:ring-white/10 sm:flex-row sm:items-center sm:pl-5">
+        <div className="glass mx-auto flex max-w-3xl flex-col gap-2 rounded-3xl p-3 shadow-float ring-1 ring-black/5 dark:ring-white/10 sm:flex-row sm:items-center sm:pl-5">
           <p role="status" className={cn("flex-1 px-1 text-sm font-medium", error ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>
             {error || (changed.length
               ? `${changed.length} perubahan belum dikirim`

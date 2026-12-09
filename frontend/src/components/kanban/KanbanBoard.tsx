@@ -54,7 +54,7 @@ export function KanbanBoard({ tasks, onAdd }: Props) {
                   ref={provided.innerRef}
                   {...provided.droppableProps}
                   className={cn(
-                    "flex w-[300px] shrink-0 snap-start flex-col rounded-[24px] transition-colors xl:w-auto xl:min-w-0 xl:flex-1",
+                    "flex w-[300px] shrink-0 snap-start flex-col rounded-2xl transition-colors xl:w-auto xl:min-w-0 xl:flex-1",
                     snapshot.isDraggingOver
                       ? "bg-brand-500/10 ring-2 ring-inset ring-brand-400/60"
                       : "bg-muted/60 dark:bg-muted/40"
@@ -65,7 +65,7 @@ export function KanbanBoard({ tasks, onAdd }: Props) {
                     <div className="flex items-center gap-2">
                       <span className={cn("h-2.5 w-2.5 rounded-full", meta.dot)} />
                       <span className="text-sm font-bold text-foreground">{meta.label}</span>
-                      <span className="rounded-full bg-card px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground shadow-soft">
+                      <span className="rounded-lg bg-card px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground shadow-soft">
                         {list.length}
                       </span>
                     </div>

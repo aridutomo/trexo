@@ -158,7 +158,7 @@ export default function TaskDetailPage() {
         </ListRow>
         <div className="px-4 py-3">
           <div className="mb-2 flex items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-600 text-white" aria-hidden>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white" aria-hidden>
               <Calendar className="h-[18px] w-[18px]" />
             </span>
             <span className="flex-1 text-[15px] font-medium text-foreground">Jatuh tempo</span>
@@ -179,11 +179,11 @@ export default function TaskDetailPage() {
     <div className="mx-auto max-w-6xl px-4 pt-4 lg:px-8 lg:pt-8">
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-6">
         {/* Hero: judul + status */}
-        <section className="order-1 rounded-[28px] bg-card p-5 shadow-card sm:p-6 lg:col-span-2">
+        <section className="order-1 rounded-3xl bg-card p-5 shadow-card sm:p-6 lg:col-span-2">
           {project && (
             <Link
               href={`/app/projects/${project.id}`}
-              className="mb-3 hidden items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground lg:inline-flex"
+              className="mb-3 hidden items-center gap-1.5 rounded-lg bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground lg:inline-flex"
             >
               <span aria-hidden>{project.icon}</span> {project.name}
             </Link>
@@ -240,7 +240,7 @@ export default function TaskDetailPage() {
 
         {/* Deskripsi + langkah */}
         <div className="order-2 space-y-5 lg:col-span-2">
-          <section className="rounded-[28px] bg-card p-5 shadow-card sm:p-6">
+          <section className="rounded-3xl bg-card p-5 shadow-card sm:p-6">
             <h2 className="mb-2 text-[15px] font-bold text-foreground">Deskripsi</h2>
             <textarea
               ref={descRef}

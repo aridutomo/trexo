@@ -35,7 +35,7 @@ export function Badge({ className, tone = "slate", dot, size = "sm", children, .
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-semibold",
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md font-semibold",
         size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs",
         toneClasses[tone],
         className

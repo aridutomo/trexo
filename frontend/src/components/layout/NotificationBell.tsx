@@ -101,7 +101,7 @@ export function NotificationBell() {
             <div className="flex items-center gap-2">
               <span className="text-base font-bold text-foreground">Notifikasi</span>
               {unread > 0 && (
-                <span className="rounded-full bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                <span className="rounded-lg bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
                   {unread} baru
                 </span>
               )}
@@ -109,7 +109,7 @@ export function NotificationBell() {
             {unread > 0 && (
               <button
                 onClick={markAllRead}
-                className="flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-2 text-xs font-semibold text-brand-600 transition-colors hover:bg-muted dark:text-brand-400"
+                className="flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand-600 transition-colors hover:bg-muted dark:text-brand-400"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 Tandai dibaca

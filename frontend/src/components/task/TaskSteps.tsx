@@ -30,14 +30,14 @@ export function TaskSteps({ task }: { task: Task }) {
   };
 
   return (
-    <section className="rounded-[28px] bg-card p-5 shadow-card sm:p-6" aria-label="Langkah">
+    <section className="rounded-3xl bg-card p-5 shadow-card sm:p-6" aria-label="Langkah">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-[15px] font-bold text-foreground">
           <ListChecks className="h-[18px] w-[18px] text-muted-foreground" aria-hidden />
           Langkah
         </h2>
         {task.steps.length > 0 && (
-          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-bold tabular-nums text-muted-foreground">
+          <span className="rounded-lg bg-muted px-2.5 py-1 text-xs font-bold tabular-nums text-muted-foreground">
             {done}/{task.steps.length} · {progress}%
           </span>
         )}
@@ -108,7 +108,7 @@ export function TaskSteps({ task }: { task: Task }) {
         {newStep.trim() && (
           <button
             type="submit"
-            className="h-9 shrink-0 cursor-pointer rounded-full bg-brand-600 px-4 text-xs font-bold text-white transition-transform active:scale-95 dark:bg-brand-500"
+            className="h-9 shrink-0 cursor-pointer rounded-lg bg-brand-600 px-4 text-xs font-bold text-white transition-transform active:scale-95 dark:bg-brand-500"
           >
             Tambah
           </button>

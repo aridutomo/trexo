@@ -32,7 +32,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 pt-4 lg:px-8 lg:pt-8">
       {/* Profil */}
-      <section className="flex flex-col items-center rounded-[28px] bg-card px-5 py-7 text-center shadow-card">
+      <section className="flex flex-col items-center rounded-3xl bg-card px-5 py-7 text-center shadow-card">
         <Avatar name={user?.name ?? "U"} color={user?.avatarColor} size="lg" className="h-20 w-20 text-2xl" />
         <h2 className="mt-3 text-xl font-extrabold tracking-tight text-foreground">{user?.name}</h2>
         <p className="text-sm text-muted-foreground">{user?.email}</p>

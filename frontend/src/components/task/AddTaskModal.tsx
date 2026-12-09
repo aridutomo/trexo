@@ -69,7 +69,7 @@ function ChipGroup<T extends string>({
               aria-checked={on}
               onClick={() => onChange(o.value)}
               className={cn(
-                "h-10 cursor-pointer rounded-full px-4 text-sm font-semibold transition-all duration-200 ease-out active:scale-95",
+                "h-10 cursor-pointer rounded-lg px-4 text-sm font-semibold transition-all duration-200 ease-out active:scale-95",
                 on ? toneOn[o.tone] : "bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
@@ -269,7 +269,7 @@ export function AddTaskModal({ open, onClose, projectId, defaultStatus = "todo",
           <button
             type="button"
             onClick={() => setForm((f) => ({ ...f, steps: [...f.steps, ""] }))}
-            className="mt-2 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-brand-600 transition-colors hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10"
+            className="mt-2 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-brand-600 transition-colors hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10"
           >
             <Plus className="h-4 w-4" />
             Tambah langkah

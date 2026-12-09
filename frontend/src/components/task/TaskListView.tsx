@@ -104,7 +104,7 @@ export function TaskListView({ tasks, onAdd }: Props) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari task…"
-          className="h-11 w-full rounded-full bg-card pl-10 pr-4 text-sm text-foreground shadow-card placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="h-11 w-full rounded-lg bg-card pl-10 pr-4 text-sm text-foreground shadow-card placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 

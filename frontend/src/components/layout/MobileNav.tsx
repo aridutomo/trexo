@@ -49,7 +49,7 @@ export function MobileNav({ onMenu }: { onMenu: () => void }) {
         aria-label="Navigasi utama"
         className="fixed inset-x-0 bottom-0 z-30 px-3 mb-safe lg:hidden"
       >
-        <div className="glass mx-auto flex h-[66px] max-w-md items-center justify-around rounded-[26px] px-1.5 shadow-float ring-1 ring-black/5 dark:ring-white/10">
+        <div className="glass mx-auto flex h-[66px] max-w-md items-center justify-around rounded-3xl px-1.5 shadow-float ring-1 ring-black/5 dark:ring-white/10">
           {tabs.map((tab) => {
             if (tab.key === "add") {
               return (
@@ -57,7 +57,7 @@ export function MobileNav({ onMenu }: { onMenu: () => void }) {
                   key="add"
                   onClick={() => (defaultProject ? setAddOpen(true) : router.push("/app/projects"))}
                   aria-label="Tambah task"
-                  className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[18px] bg-brand-600 text-white shadow-glow transition-transform duration-200 ease-out active:scale-90 dark:bg-brand-500"
+                  className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl bg-brand-600 text-white shadow-glow transition-transform duration-200 ease-out active:scale-90 dark:bg-brand-500"
                 >
                   <Plus className="h-6 w-6" strokeWidth={2.6} />
                 </button>

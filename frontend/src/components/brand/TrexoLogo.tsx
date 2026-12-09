@@ -38,7 +38,7 @@ export function TrexoWordmark({ className }: { className?: string }) {
 export function TrexoWordmarkLight({ className }: { className?: string }) {
   return (
     <span className={cn("flex items-center gap-2", className)}>
-      <TrexoLogo className="h-9 w-9 rounded-[11px] shadow-lg ring-1 ring-white/40" />
+      <TrexoLogo className="h-9 w-9 rounded-lg shadow-lg ring-1 ring-white/40" />
       <span className="text-xl font-extrabold tracking-tight text-white">Trexo</span>
     </span>
   );

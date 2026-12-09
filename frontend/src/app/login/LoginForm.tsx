@@ -150,7 +150,7 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
       </div>
 
       {/* Panel form — HP: kartu "sheet" yang menimpa hero */}
-      <div className="relative -mt-8 flex flex-1 flex-col items-center rounded-t-[32px] bg-background px-6 pb-safe pt-8 lg:mt-0 lg:justify-center lg:rounded-none lg:py-16">
+      <div className="relative -mt-8 flex flex-1 flex-col items-center rounded-t-2xl bg-background px-6 pb-safe pt-8 lg:mt-0 lg:justify-center lg:rounded-none lg:py-16">
         <div className="absolute right-6 top-6 hidden items-center gap-2 lg:flex">
           <EnvBadge />
           <ThemeToggle />
@@ -263,7 +263,7 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
                     setStep("email");
                     setError(undefined);
                   }}
-                  className="-ml-2 inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full px-2 font-medium text-muted-foreground hover:text-foreground"
+                  className="-ml-2 inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" /> Ganti email
                 </button>
@@ -271,7 +271,7 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
                   type="button"
                   disabled={cooldown > 0 || pending}
                   onClick={() => void requestOtp()}
-                  className="-mr-2 min-h-[44px] cursor-pointer rounded-full px-2 font-semibold text-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-muted-foreground dark:text-brand-400"
+                  className="-mr-2 min-h-[44px] cursor-pointer rounded-lg px-2 font-semibold text-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-muted-foreground dark:text-brand-400"
                 >
                   {cooldown > 0 ? `Kirim ulang (${cooldown})` : "Kirim ulang kode"}
                 </button>

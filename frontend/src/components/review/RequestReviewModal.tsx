@@ -210,7 +210,7 @@ export function RequestReviewModal({ open, onClose, projectId, projectName, task
                 onClick={() => setDays(d)}
                 aria-pressed={days === d}
                 className={cn(
-                  "h-10 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors",
+                  "h-10 cursor-pointer rounded-lg px-4 text-sm font-semibold transition-colors",
                   days === d ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -225,7 +225,7 @@ export function RequestReviewModal({ open, onClose, projectId, projectName, task
             {candidates.length > 0 && (
               <button
                 type="button"
-                className="h-9 cursor-pointer rounded-full px-3 text-xs font-semibold text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10"
+                className="h-9 cursor-pointer rounded-lg px-3 text-xs font-semibold text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10"
                 onClick={() =>
                   setSelected(selected.size === candidates.length ? new Set() : new Set(candidates.map((t) => t.id)))
                 }
