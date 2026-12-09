@@ -1,7 +1,13 @@
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, useId } from "react";
 import { cn } from "@/lib/utils";
+
+// Field dasar: 16px di mobile (mencegah auto-zoom iOS), tinggi ≥44px, label terlihat.
+export const fieldBase =
+  "w-full rounded-xl bg-card text-base text-foreground ring-1 ring-inset ring-input transition-shadow placeholder:text-muted-foreground/80 focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:text-sm";
+export const fieldError = "ring-rose-400 focus:ring-rose-500 dark:ring-rose-500/60";
+export const labelBase = "mb-1.5 block text-[13px] font-semibold text-foreground";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -13,42 +19,49 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, hint, leftIcon, rightIcon, id, ...props }, ref) => {
-    const inputId = id || props.name;
+    const auto = useId();
+    const inputId = id || props.name || auto;
+    const msgId = `${inputId}-msg`;
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium text-foreground">
+          <label htmlFor={inputId} className={labelBase}>
             {label}
           </label>
         )}
         <div className="relative">
           {leftIcon && (
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
               {leftIcon}
             </span>
           )}
           <input
             id={inputId}
             ref={ref}
+            aria-invalid={!!error || undefined}
+            aria-describedby={error || hint ? msgId : undefined}
             className={cn(
-              "h-10 w-full rounded-xl border border-input bg-card px-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground",
-              leftIcon && "pl-9",
-              rightIcon && "pr-9",
-              error && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 dark:border-rose-500/60",
+              fieldBase,
+              "h-12 px-3.5 sm:h-11",
+              leftIcon && "pl-10",
+              rightIcon && "pr-11",
+              error && fieldError,
               className
             )}
             {...props}
           />
           {rightIcon && (
-            <span className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center">
-              {rightIcon}
-            </span>
+            <span className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center">{rightIcon}</span>
           )}
         </div>
         {error ? (
-          <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">{error}</p>
+          <p id={msgId} role="alert" className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+            {error}
+          </p>
         ) : hint ? (
-          <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
+          <p id={msgId} className="mt-1.5 text-xs text-muted-foreground">
+            {hint}
+          </p>
         ) : null}
       </div>
     );
@@ -59,29 +72,38 @@ Input.displayName = "Input";
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
+  hint?: string;
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, label, error, id, ...props }, ref) => {
-    const inputId = id || props.name;
+  ({ className, label, error, hint, id, ...props }, ref) => {
+    const auto = useId();
+    const inputId = id || props.name || auto;
+    const msgId = `${inputId}-msg`;
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium text-foreground">
+          <label htmlFor={inputId} className={labelBase}>
             {label}
           </label>
         )}
         <textarea
           id={inputId}
           ref={ref}
-          className={cn(
-            "w-full rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/15",
-            error && "border-rose-400 dark:border-rose-500/60",
-            className
-          )}
+          aria-invalid={!!error || undefined}
+          aria-describedby={error || hint ? msgId : undefined}
+          className={cn(fieldBase, "px-3.5 py-3 leading-relaxed", error && fieldError, className)}
           {...props}
         />
-        {error && <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+        {error ? (
+          <p id={msgId} role="alert" className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+            {error}
+          </p>
+        ) : hint ? (
+          <p id={msgId} className="mt-1.5 text-xs text-muted-foreground">
+            {hint}
+          </p>
+        ) : null}
       </div>
     );
   }

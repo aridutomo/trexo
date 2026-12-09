@@ -73,7 +73,7 @@ export function TaskListView({ tasks, onAdd }: Props) {
   };
 
   const Th = ({ k, children, className }: { k: SortKey; children: React.ReactNode; className?: string }) => (
-    <th className={cn("px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground", className)}>
+    <th className={cn("px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground", className)}>
       <button
         onClick={() => toggleSort(k)}
         className="inline-flex items-center gap-1.5 hover:text-foreground"
@@ -99,26 +99,26 @@ export function TaskListView({ tasks, onAdd }: Props) {
     <div className="space-y-3">
       {/* Search */}
       <div className="relative max-w-sm">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari task…"
-          className="h-10 w-full rounded-xl border border-input bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
+          className="h-11 w-full rounded-full bg-card pl-10 pr-4 text-sm text-foreground shadow-card placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 
       {rows.length === 0 ? (
         <EmptyState icon={<Search className="h-6 w-6" />} title="Tidak ditemukan" description={`Tidak ada task cocok dengan “${search}”.`} />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+        <div className="overflow-hidden rounded-3xl bg-card shadow-card">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse">
-              <thead className="border-b border-border bg-muted/50">
+              <thead className="border-b border-border">
                 <tr>
                   <Th k="name">Nama Task</Th>
                   <Th k="difficulty">Kesulitan</Th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <th className="px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                     Sumber Ide
                   </th>
                   <Th k="progress">Progress</Th>
@@ -126,7 +126,7 @@ export function TaskListView({ tasks, onAdd }: Props) {
                   <Th k="dueDate">Jatuh Tempo</Th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-border/70">
                 {rows.map((t) => {
                   const progress = computeProgress(t);
                   const done = t.steps.filter((s) => s.completed).length;
@@ -137,7 +137,7 @@ export function TaskListView({ tasks, onAdd }: Props) {
                       onClick={() => router.push(`/app/tasks/${t.id}`)}
                       className="cursor-pointer transition-colors hover:bg-muted"
                     >
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-3.5">
                         <div className="text-sm font-medium text-foreground">{t.name}</div>
                         {t.steps.length > 0 && (
                           <div className="text-xs text-muted-foreground">
@@ -145,13 +145,13 @@ export function TaskListView({ tasks, onAdd }: Props) {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-3.5">
                         <DifficultyBadge difficulty={t.difficulty} />
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-3.5">
                         <SourceBadge source={t.source} />
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2">
                           <Progress value={progress} size="sm" className="w-24" />
                           <span className="w-9 text-xs font-medium tabular-nums text-muted-foreground">
@@ -159,10 +159,10 @@ export function TaskListView({ tasks, onAdd }: Props) {
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-3.5">
                         <StatusBadge status={t.status} />
                       </td>
-                      <td className="px-4 py-3 text-sm">
+                      <td className="px-5 py-3.5 text-sm">
                         {t.dueDate ? (
                           <span className={cn(overdue && "font-medium text-rose-500 dark:text-rose-400")}>
                             {formatDate(t.dueDate, "d MMM yyyy")}

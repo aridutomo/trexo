@@ -82,23 +82,24 @@ export function NotificationBell() {
     <div ref={ref} className="relative">
       <button
         onClick={handleToggle}
-        className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
-        aria-label="Notifikasi"
+        className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-muted active:bg-muted lg:h-10 lg:w-10"
+        aria-label={unread > 0 ? `Notifikasi, ${unread} belum dibaca` : "Notifikasi"}
+        aria-expanded={open}
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="h-[22px] w-[22px] lg:h-5 lg:w-5" />
         {unread > 0 && (
-          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-background">
+          <span className="absolute right-1.5 top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-background animate-pop">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-1.5 w-[min(92vw,380px)] origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lift">
+        <div className="fixed inset-x-2 top-[calc(env(safe-area-inset-top)+3.75rem)] z-40 origin-top animate-scale-in overflow-hidden rounded-3xl bg-popover text-popover-foreground shadow-float ring-1 ring-border/60 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[400px] sm:origin-top-right">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-foreground">Notifikasi</span>
+              <span className="text-base font-bold text-foreground">Notifikasi</span>
               {unread > 0 && (
                 <span className="rounded-full bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
                   {unread} baru
@@ -108,7 +109,7 @@ export function NotificationBell() {
             {unread > 0 && (
               <button
                 onClick={markAllRead}
-                className="flex cursor-pointer items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-2 text-xs font-semibold text-brand-600 transition-colors hover:bg-muted dark:text-brand-400"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 Tandai dibaca
@@ -127,7 +128,7 @@ export function NotificationBell() {
               />
             </div>
           ) : (
-            <ul className="scrollbar-thin max-h-[60vh] overflow-y-auto">
+            <ul className="scrollbar-thin max-h-[min(70dvh,520px)] overflow-y-auto overscroll-contain p-1.5">
               {notifications.map((n) => {
                 const meta = NOTIF_SEVERITY_META[n.severity];
                 const Icon = n.type === "review_feedback" ? ClipboardCheck : SEVERITY_ICON[n.severity];
@@ -136,13 +137,13 @@ export function NotificationBell() {
                     <button
                       onClick={() => handleClickItem(n)}
                       className={cn(
-                        "flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-muted",
-                        !n.isRead && "bg-muted/40",
+                        "flex w-full cursor-pointer gap-3 rounded-2xl py-3 pl-3 pr-10 text-left transition-colors hover:bg-muted active:bg-muted",
+                        !n.isRead && "bg-brand-50/60 dark:bg-brand-500/10",
                       )}
                     >
                       <span
                         className={cn(
-                          "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1",
+                          "mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1",
                           meta.bg,
                           meta.ring,
                         )}
@@ -156,7 +157,7 @@ export function NotificationBell() {
                             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" aria-hidden />
                           )}
                         </span>
-                        <span className="line-clamp-1 text-xs text-muted-foreground">{n.body}</span>
+                        <span className="line-clamp-2 text-xs text-muted-foreground">{n.body}</span>
                         {n.type === "review_feedback" && (
                           <span className={cn("mt-0.5 inline-block text-[11px] font-medium", meta.text)}>
                             {formatRelative(n.createdAt)}
@@ -176,7 +177,7 @@ export function NotificationBell() {
                         e.stopPropagation();
                         dismiss(n.id);
                       }}
-                      className="absolute right-2 top-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus:opacity-100 group-hover:opacity-100"
+                      className="absolute right-2.5 top-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-opacity hover:bg-card hover:text-foreground focus:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
                       aria-label="Sembunyikan notifikasi"
                       title="Sembunyikan 24 jam"
                     >

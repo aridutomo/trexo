@@ -13,6 +13,7 @@ interface SegmentedControlProps<T extends string> {
   options: SegmentedOption<T>[];
   className?: string;
   size?: "sm" | "md";
+  "aria-label"?: string;
 }
 
 export function SegmentedControl<T extends string>({
@@ -21,26 +22,27 @@ export function SegmentedControl<T extends string>({
   options,
   className,
   size = "md",
+  ...rest
 }: SegmentedControlProps<T>) {
   return (
     <div
-      className={cn(
-        "inline-flex items-center gap-1 rounded-xl bg-muted p-1",
-        className
-      )}
+      role="radiogroup"
+      aria-label={rest["aria-label"]}
+      className={cn("inline-flex items-center gap-0.5 rounded-2xl bg-muted p-1", className)}
     >
       {options.map((opt) => {
         const active = opt.value === value;
         return (
           <button
             key={opt.value}
+            type="button"
+            role="radio"
+            aria-checked={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg font-medium transition-all duration-150",
-              size === "sm" ? "px-3 py-1.5 text-xs" : "px-3.5 py-2 text-sm",
-              active
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+              "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl font-semibold transition-all duration-200 ease-out",
+              size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-3.5 text-[13px]",
+              active ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {opt.label}

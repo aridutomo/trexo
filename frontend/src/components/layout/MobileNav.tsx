@@ -2,75 +2,83 @@
 
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Search, BarChart3, UserRound, Plus } from "lucide-react";
+import { Home, FolderKanban, ClipboardCheck, Menu, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTrexo } from "@/lib/store";
 import { AddTaskModal } from "@/components/task/AddTaskModal";
 
-interface Props {
-  onSearch: () => void;
-}
-
-export function MobileNav({ onSearch }: Props) {
+/**
+ * Tab bar bawah (HP): 4 tujuan utama + tombol tambah task di tengah.
+ * Melayang (floating) dengan efek kaca, aman untuk home-indicator.
+ */
+export function MobileNav({ onMenu }: { onMenu: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const projects = useTrexo((s) => s.projects);
   const activeWorkspaceId = useTrexo((s) => s.activeWorkspaceId);
   const [addOpen, setAddOpen] = useState(false);
 
-  // Default project for the global quick-add FAB: first project in the active workspace.
-  const defaultProject = projects.find((p) => p.workspaceId === activeWorkspaceId);
-
-  const isActive = (key: string, href?: string) => {
-    if (!href) return false;
-    if (key === "home") return pathname === "/app/dashboard";
-    return pathname.startsWith(href);
-  };
+  // Project default untuk tombol +: project yang sedang dibuka, kalau tidak ada
+  // project pertama di workspace aktif (bisa diganti di form).
+  const currentProjectId = pathname.match(/^\/app\/projects\/([^/]+)/)?.[1];
+  const wsProjects = projects.filter((p) => p.workspaceId === activeWorkspaceId);
+  const defaultProject = wsProjects.find((p) => p.id === currentProjectId) ?? wsProjects[0];
 
   const tabs = [
-    { key: "home", label: "Beranda", icon: LayoutDashboard, href: "/app/dashboard" },
-    { key: "search", label: "Cari", icon: Search, action: "search" as const },
-    { key: "report", label: "Laporan", icon: BarChart3, href: "/app/report" },
-    { key: "profile", label: "Profil", icon: UserRound, href: "/app/settings" },
-  ];
-
-  const handleFAB = () => {
-    if (defaultProject) setAddOpen(true);
-    else router.push("/app/dashboard");
-  };
+    { key: "home", label: "Beranda", icon: Home, href: "/app/dashboard", active: pathname === "/app/dashboard" },
+    {
+      key: "projects",
+      label: "Project",
+      icon: FolderKanban,
+      href: "/app/projects",
+      active: pathname.startsWith("/app/projects") || pathname.startsWith("/app/tasks"),
+    },
+    { key: "add" },
+    { key: "reviews", label: "Review", icon: ClipboardCheck, href: "/app/reviews", active: pathname.startsWith("/app/reviews") },
+    {
+      key: "menu",
+      label: "Menu",
+      icon: Menu,
+      active: pathname.startsWith("/app/settings") || pathname.startsWith("/app/report"),
+    },
+  ] as const;
 
   return (
     <>
-      <nav className="glass fixed inset-x-0 bottom-0 z-30 border-t border-border pb-safe">
-        <div className="relative mx-auto grid max-w-md grid-cols-5">
-          {tabs.slice(0, 2).map((tab) => (
-            <TabButton
-              key={tab.key}
-              tab={tab}
-              active={isActive(tab.key, tab.href)}
-              onClick={() => (tab.action === "search" ? onSearch() : router.push(tab.href!))}
-            />
-          ))}
-
-          {/* Center quick-add FAB */}
-          <div className="flex items-start justify-center">
-            <button
-              onClick={handleFAB}
-              aria-label="Tambah task"
-              className="-mt-6 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-brand-600 text-white shadow-lift ring-4 ring-background transition-transform active:scale-90 hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400"
-            >
-              <Plus className="h-6 w-6" strokeWidth={2.5} />
-            </button>
-          </div>
-
-          {tabs.slice(2).map((tab) => (
-            <TabButton
-              key={tab.key}
-              tab={tab}
-              active={isActive(tab.key, tab.href)}
-              onClick={() => (tab.action === "search" ? onSearch() : router.push(tab.href!))}
-            />
-          ))}
+      <nav
+        aria-label="Navigasi utama"
+        className="fixed inset-x-0 bottom-0 z-30 px-3 mb-safe lg:hidden"
+      >
+        <div className="glass mx-auto flex h-[66px] max-w-md items-center justify-around rounded-[26px] px-1.5 shadow-float ring-1 ring-black/5 dark:ring-white/10">
+          {tabs.map((tab) => {
+            if (tab.key === "add") {
+              return (
+                <button
+                  key="add"
+                  onClick={() => (defaultProject ? setAddOpen(true) : router.push("/app/projects"))}
+                  aria-label="Tambah task"
+                  className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-[18px] bg-brand-600 text-white shadow-glow transition-transform duration-200 ease-out active:scale-90 dark:bg-brand-500"
+                >
+                  <Plus className="h-6 w-6" strokeWidth={2.6} />
+                </button>
+              );
+            }
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.key}
+                onClick={() => ("href" in tab ? router.push(tab.href) : onMenu())}
+                aria-current={tab.active ? "page" : undefined}
+                className={cn(
+                  "flex h-14 min-w-[60px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl transition-colors active:bg-muted/60",
+                  tab.active ? "text-brand-600 dark:text-brand-400" : "text-muted-foreground"
+                )}
+              >
+                <Icon className={cn("h-[22px] w-[22px] transition-transform duration-200", tab.active && "scale-110")} strokeWidth={tab.active ? 2.4 : 1.9} />
+                <span className={cn("text-[11px] leading-none", tab.active ? "font-bold" : "font-medium")}>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </nav>
 
@@ -79,43 +87,10 @@ export function MobileNav({ onSearch }: Props) {
           open={addOpen}
           onClose={() => setAddOpen(false)}
           projectId={defaultProject.id}
+          allowProjectChange
           onCreate={(id) => router.push(`/app/tasks/${id}`)}
         />
       )}
     </>
-  );
-}
-
-function TabButton({
-  tab,
-  active,
-  onClick,
-}: {
-  tab: { key: string; label: string; icon: typeof LayoutDashboard };
-  active: boolean;
-  onClick: () => void;
-}) {
-  const Icon = tab.icon;
-  return (
-    <button
-      onClick={onClick}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "flex cursor-pointer flex-col items-center justify-center gap-1 py-2.5 transition-colors",
-        active ? "text-brand-600 dark:text-brand-400" : "text-muted-foreground active:text-foreground"
-      )}
-    >
-      <span
-        className={cn(
-          "flex h-8 w-12 items-center justify-center rounded-xl transition-all",
-          active ? "bg-brand-500/10" : "bg-transparent"
-        )}
-      >
-        <Icon className="h-[22px] w-[22px] transition-transform" strokeWidth={active ? 2.4 : 2} />
-      </span>
-      <span className={cn("text-[11px] leading-none", active ? "font-semibold" : "font-medium")}>
-        {tab.label}
-      </span>
-    </button>
   );
 }

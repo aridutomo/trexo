@@ -40,11 +40,11 @@ export function Dropdown({ trigger, items, align = "right", dropUp = false, clas
 
   return (
     <div ref={ref} className={cn("relative", className)}>
-      <div onClick={() => setOpen((v) => !v)}>{trigger}</div>
+      <div onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu">{trigger}</div>
       {open && (
         <div
           className={cn(
-            "absolute z-30 min-w-[200px] overflow-hidden rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lift animate-scale-in",
+            "absolute z-40 min-w-[220px] overflow-hidden rounded-2xl bg-popover p-1.5 text-popover-foreground shadow-float ring-1 ring-border/60 animate-scale-in",
             dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5",
             align === "right"
               ? dropUp
@@ -57,7 +57,7 @@ export function Dropdown({ trigger, items, align = "right", dropUp = false, clas
         >
           {items.map((item, i) =>
             item.divider ? (
-              <div key={i} className="my-1 h-px bg-border" />
+              <div key={i} className="mx-2 my-1 h-px bg-border" />
             ) : (
               <button
                 key={i}
@@ -66,7 +66,7 @@ export function Dropdown({ trigger, items, align = "right", dropUp = false, clas
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors",
+                  "flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors sm:min-h-0",
                   item.danger
                     ? "text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
                     : "text-foreground hover:bg-muted"

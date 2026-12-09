@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { MessageSquare, Send, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
 import { useTrexo } from "@/lib/store";
 import { formatRelative } from "@/lib/utils";
 import type { Comment } from "@/lib/types";
@@ -41,19 +40,21 @@ export function CommentSection({ taskId }: { taskId: string }) {
       : { name: "Anggota Tim", color: "#64748b", self: false };
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
-      <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
-        <MessageSquare className="h-4 w-4 text-muted-foreground" />
+    <section className="rounded-[28px] bg-card p-5 shadow-card sm:p-6" aria-label="Komentar">
+      <h2 className="mb-4 flex items-center gap-2 text-[15px] font-bold text-foreground">
+        <MessageSquare className="h-[18px] w-[18px] text-muted-foreground" aria-hidden />
         Komentar
-        <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
-          {taskComments.length}
-        </span>
-      </h3>
+        {taskComments.length > 0 && (
+          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground">
+            {taskComments.length}
+          </span>
+        )}
+      </h2>
 
       <div className="space-y-4">
         {taskComments.length === 0 && (
-          <p className="py-2 text-center text-sm text-muted-foreground">
-            Belum ada komentar. Mulai catat progres di sini.
+          <p className="rounded-2xl bg-muted/60 px-4 py-5 text-center text-sm text-muted-foreground">
+            Belum ada komentar. Catat progres atau keputusan penting di sini.
           </p>
         )}
         {taskComments.map((c) => {
@@ -63,19 +64,19 @@ export function CommentSection({ taskId }: { taskId: string }) {
               <Avatar name={author.name} color={author.color} size="sm" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-foreground">{author.name}</span>
+                  <span className="text-sm font-semibold text-foreground">{author.name}</span>
                   <span className="text-xs text-muted-foreground">{formatRelative(c.createdAt)}</span>
                   {author.self && (
                     <button
                       onClick={() => deleteComment(c.id)}
-                      className="ml-auto rounded p-1 text-muted-foreground opacity-0 transition-all hover:bg-rose-50 hover:text-rose-500 group-hover:opacity-100 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                      className="-my-1 ml-auto flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground/70 transition-all hover:bg-rose-50 hover:text-rose-500 focus:opacity-100 lg:opacity-0 lg:group-hover:opacity-100 dark:hover:bg-rose-500/10"
                       aria-label="Hapus komentar"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
-                <div className="mt-1 rounded-2xl rounded-tl-sm bg-muted px-3 py-2 text-sm text-foreground">
+                <div className="mt-1 whitespace-pre-wrap break-words rounded-2xl rounded-tl-md bg-muted px-3.5 py-2.5 text-[15px] leading-relaxed text-foreground">
                   {c.content}
                 </div>
               </div>
@@ -85,30 +86,31 @@ export function CommentSection({ taskId }: { taskId: string }) {
       </div>
 
       {/* Composer */}
-      <div className="mt-4 flex gap-3">
-        <Avatar name={user?.name ?? "A"} color={user?.avatarColor} size="sm" />
-        <div className="flex-1">
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-                e.preventDefault();
-                submit();
-              }
-            }}
-            rows={2}
-            placeholder="Tulis komentar… (Ctrl+Enter untuk kirim)"
-            className="w-full resize-none rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/15"
-          />
-          <div className="mt-2 flex justify-end">
-            <Button size="sm" onClick={submit} disabled={!text.trim()}>
-              <Send className="h-3.5 w-3.5" />
-              Kirim
-            </Button>
-          </div>
-        </div>
+      <div className="mt-5 flex items-end gap-2 rounded-3xl bg-muted/70 p-1.5 pl-4 focus-within:ring-2 focus-within:ring-brand-500">
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          rows={1}
+          aria-label="Tulis komentar"
+          placeholder="Tulis komentar…"
+          className="max-h-40 min-h-[44px] flex-1 resize-none bg-transparent py-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-[15px] [field-sizing:content]"
+        />
+        <button
+          onClick={submit}
+          disabled={!text.trim()}
+          aria-label="Kirim komentar"
+          className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-brand-600 text-white transition-all active:scale-90 disabled:cursor-not-allowed disabled:bg-muted-foreground/25 dark:bg-brand-500"
+        >
+          <Send className="h-[18px] w-[18px]" />
+        </button>
       </div>
-    </div>
+      <p className="mt-1.5 hidden px-4 text-[11px] text-muted-foreground lg:block">Ctrl + Enter untuk kirim</p>
+    </section>
   );
 }

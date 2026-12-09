@@ -7,62 +7,62 @@
    compose with Tailwind's alpha channel: rgb(var(--x) / a))
    ============================================================ */
 :root {
-  --background: 248 250 252; /* slate-50 — app canvas */
-  --foreground: 15 23 42; /* slate-900 */
+  /* Soft UI: kanvas abu kebiruan ala iOS "grouped background", kartu putih. */
+  --background: 242 244 248; /* #F2F4F8 */
+  --foreground: 17 22 38; /* #111626 */
 
   --card: 255 255 255;
-  --card-foreground: 15 23 42;
+  --card-foreground: 17 22 38;
 
   --popover: 255 255 255;
-  --popover-foreground: 15 23 42;
+  --popover-foreground: 17 22 38;
 
-  --muted: 241 245 249; /* slate-100 */
-  --muted-foreground: 100 116 139; /* slate-500 */
+  --muted: 236 239 245; /* #ECEFF5 */
+  --muted-foreground: 96 106 128; /* #606A80 — 4.9:1 di atas putih */
 
-  --accent: 239 246 255; /* blue-50 — subtle brand tint */
-  --accent-foreground: 29 78 216; /* blue-700 */
+  --accent: 238 243 255; /* brand-50 */
+  --accent-foreground: 33 63 210; /* brand-700 */
 
-  --border: 226 232 240; /* slate-200 */
-  --input: 226 232 240;
-  --ring: 37 99 235; /* blue-600 */
+  --border: 226 230 238; /* hairline */
+  --input: 218 223 233;
+  --ring: 42 79 240; /* brand-600 */
 
-  --primary: 37 99 235; /* blue-600 */
+  --primary: 42 79 240;
   --primary-foreground: 255 255 255;
 
-  --destructive: 225 29 72; /* rose-600 */
+  --destructive: 225 29 72;
 
-  /* Sidebar / shell surface tint */
   --sidebar: 255 255 255;
-  --sidebar-border: 226 232 240;
+  --sidebar-border: 230 233 240;
 }
 
 .dark {
-  --background: 8 10 16; /* #080A10 */
-  --foreground: 226 232 240; /* slate-200 */
+  --background: 9 11 16; /* #090B10 */
+  --foreground: 232 235 243;
 
-  --card: 15 19 26; /* #0F131A */
-  --card-foreground: 226 232 240;
+  --card: 21 24 32; /* #151820 */
+  --card-foreground: 232 235 243;
 
-  --popover: 18 23 31; /* elevated above card */
-  --popover-foreground: 226 232 240;
+  --popover: 27 31 41;
+  --popover-foreground: 232 235 243;
 
-  --muted: 23 28 36; /* #171C24 */
-  --muted-foreground: 148 163 184; /* slate-400 */
+  --muted: 31 35 46; /* #1F232E */
+  --muted-foreground: 150 158 178;
 
-  --accent: 30 58 138; /* blue-900 — tinted dark surface */
-  --accent-foreground: 147 197 253; /* blue-300 */
+  --accent: 30 40 90;
+  --accent-foreground: 152 180 255;
 
-  --border: 33 40 51; /* hairline #212833 */
-  --input: 33 40 51;
-  --ring: 59 130 246; /* blue-500 */
+  --border: 38 43 56;
+  --input: 48 54 70;
+  --ring: 106 141 255;
 
-  --primary: 59 130 246; /* blue-500, brighter on dark */
+  --primary: 106 141 255; /* brand-400 — lebih terang di gelap */
   --primary-foreground: 255 255 255;
 
-  --destructive: 244 63 94; /* rose-500 */
+  --destructive: 244 63 94;
 
-  --sidebar: 11 15 22; /* slightly above canvas */
-  --sidebar-border: 33 40 51;
+  --sidebar: 15 18 25;
+  --sidebar-border: 33 38 50;
 }
 
 @layer base {
@@ -86,13 +86,30 @@
   body {
     background-color: rgb(var(--background));
     color: rgb(var(--foreground));
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Hilangkan delay tap 300ms di mobile */
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display), system-ui, sans-serif;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
   }
 
   .tabular-nums {
@@ -105,9 +122,51 @@
   /* Glass / frosted surface — used by topbar + mobile bottom nav.
      Adapts to theme via the token so it reads correctly on both. */
   .glass {
-    background-color: rgb(var(--card) / 0.72);
-    -webkit-backdrop-filter: saturate(180%) blur(16px);
-    backdrop-filter: saturate(180%) blur(16px);
+    background-color: rgb(var(--card) / 0.78);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .glass-bg {
+    background-color: rgb(var(--background) / 0.8);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  /* Elemen yang bisa ditekan: umpan balik tekan ala iOS */
+  .pressable {
+    transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms, box-shadow 200ms;
+  }
+  .pressable:active {
+    transform: scale(0.97);
+  }
+
+  /* Skeleton loading */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--muted)) 0%,
+      rgb(var(--muted) / 0.45) 50%,
+      rgb(var(--muted)) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Ruang untuk tab bar bawah (mobile) */
+  .pb-nav {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
+  }
+  @media (min-width: 1024px) {
+    .pb-nav {
+      padding-bottom: 3rem;
+    }
   }
 
   /* Scrollbars */
@@ -134,8 +193,20 @@
   .pb-safe {
     padding-bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
   }
+  .mb-safe {
+    margin-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+  }
   .pt-safe {
     padding-top: env(safe-area-inset-top);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
   }
 }
 

@@ -23,17 +23,17 @@ export function StatCard({ label, value, hint, icon, tone = "brand", className }
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-5",
+        "rounded-3xl bg-card p-4 shadow-card sm:p-5",
         className
       )}
     >
       <div className="flex items-center justify-between">
-        <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", toneClasses[tone])}>
+        <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl", toneClasses[tone])}>
           {icon}
         </span>
       </div>
-      <div className="mt-4">
-        <div className="font-display text-[26px] font-bold leading-none tabular-nums text-foreground">
+      <div className="mt-3">
+        <div className="text-2xl font-extrabold leading-none tabular-nums text-foreground">
           {value}
         </div>
         <div className="mt-1.5 text-sm font-medium text-muted-foreground">{label}</div>

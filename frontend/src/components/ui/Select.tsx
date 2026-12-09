@@ -1,8 +1,9 @@
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, useId } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fieldBase, fieldError, labelBase } from "./Input";
 
 export interface SelectOption {
   value: string;
@@ -15,13 +16,15 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
   options?: SelectOption[];
 }
 
+/** Select native — di HP memakai picker bawaan OS (paling nyaman untuk jempol). */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ({ className, label, error, options, id, children, ...props }, ref) => {
-    const inputId = id || props.name;
+    const auto = useId();
+    const inputId = id || props.name || auto;
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium text-foreground">
+          <label htmlFor={inputId} className={labelBase}>
             {label}
           </label>
         )}
@@ -29,22 +32,21 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           <select
             id={inputId}
             ref={ref}
-            className={cn(
-              "h-10 w-full cursor-pointer appearance-none rounded-xl border border-input bg-card pl-3 pr-9 text-sm text-foreground transition-colors focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/15",
-              error && "border-rose-400 dark:border-rose-500/60",
-              className
-            )}
+            aria-invalid={!!error || undefined}
+            className={cn(fieldBase, "h-12 cursor-pointer appearance-none pl-3.5 pr-10 sm:h-11", error && fieldError, className)}
             {...props}
           >
-            {options ? options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            )) : children}
+            {options
+              ? options.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))
+              : children}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         </div>
-        {error && <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+        {error && <p role="alert" className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{error}</p>}
       </div>
     );
   }
