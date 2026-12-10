@@ -1,20 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { EnvBanner } from "@/components/layout/EnvBanner";
 import { ENV_BANNER_HEIGHT, IS_STAGING } from "@/lib/env";
 
-const outfit = Outfit({
+// Plus Jakarta Sans — ramah, modern, cocok untuk SaaS/produktivitas (rekomendasi UI UX Pro Max).
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -26,16 +20,22 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: IS_STAGING ? "#fbbf24" : "#2196f3",
+  themeColor: IS_STAGING
+    ? "#fbbf24"
+    : [
+        { media: "(prefers-color-scheme: light)", color: "#f2f4f8" },
+        { media: "(prefers-color-scheme: dark)", color: "#090b10" },
+      ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${outfit.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="id" className={jakarta.variable} suppressHydrationWarning>
       <body
-        className="min-h-screen bg-background font-sans text-foreground antialiased"
+        className="min-h-dvh bg-background font-sans text-foreground antialiased"
         style={{ "--env-banner-h": `${ENV_BANNER_HEIGHT}px` } as React.CSSProperties}
       >
         <EnvBanner />

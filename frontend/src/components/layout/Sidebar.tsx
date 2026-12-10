@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
+  Home,
+  FolderKanban,
   BarChart3,
   ClipboardCheck,
   Plus,
@@ -14,23 +14,25 @@ import {
   Settings,
   LogOut,
   RotateCcw,
-  Check,
-  ChevronDown,
 } from "lucide-react";
 import { TrexoLogo } from "@/components/brand/TrexoLogo";
-import { Modal } from "@/components/ui/Modal";
-import { Button } from "@/components/ui/Button";
-import { Input, Textarea } from "@/components/ui/Input";
 import { Avatar } from "@/components/ui/Avatar";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { COLOR_PRESETS, PROJECT_ICONS } from "@/lib/constants";
+import { AddProjectModal, AddWorkspaceModal } from "@/components/project/ProjectModals";
 import { useTrexo } from "@/lib/store";
 import { useLogout } from "@/hooks/useLogout";
 import { cn } from "@/lib/utils";
-import type { WorkspaceType } from "@/lib/types";
 
-export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+export const NAV_ITEMS = [
+  { href: "/app/dashboard", label: "Beranda", icon: Home, match: (p: string) => p === "/app/dashboard" },
+  { href: "/app/projects", label: "Project", icon: FolderKanban, match: (p: string) => p.startsWith("/app/projects") || p.startsWith("/app/tasks") },
+  { href: "/app/reviews", label: "Review", icon: ClipboardCheck, match: (p: string) => p.startsWith("/app/reviews") },
+  { href: "/app/report", label: "Laporan", icon: BarChart3, match: (p: string) => p.startsWith("/app/report") },
+];
+
+/** Sidebar desktop (≥lg). Di HP navigasi memakai tab bar bawah + sheet Menu. */
+export function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
   const workspaces = useTrexo((s) => s.workspaces);
@@ -42,59 +44,42 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const addWorkspace = useTrexo((s) => s.addWorkspace);
   const addProject = useTrexo((s) => s.addProject);
   const bootstrap = useTrexo((s) => s.bootstrap);
+  const logout = useLogout();
 
   const [wsModal, setWsModal] = useState(false);
   const [projectModal, setProjectModal] = useState(false);
 
-  const activeWorkspace =
-    workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0];
+  const activeWorkspace = workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0];
   const wsProjects = projects.filter((p) => p.workspaceId === activeWorkspace?.id);
 
-  const logout = useLogout();
-
-  const handleReset = () => {
-    void bootstrap();
-    router.replace("/app/dashboard");
-  };
-
-  const nav = (href: string) => {
-    onNavigate?.();
-    router.push(href);
-  };
-
   return (
-    <aside className="flex h-full w-[264px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-muted-foreground">
+    <aside className="flex h-full w-[272px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
       {/* Logo */}
-      <div className="flex h-16 items-center gap-2.5 px-5">
-        <TrexoLogo className="h-8 w-8" />
-        <span className="font-display text-lg font-bold tracking-tight text-foreground">Trexo</span>
+      <div className="flex h-[68px] items-center gap-2.5 px-5">
+        <TrexoLogo className="h-9 w-9" />
+        <span className="text-xl font-extrabold tracking-tight text-foreground">Trexo</span>
       </div>
 
       {/* Workspace switcher */}
       <div className="px-3">
         <Dropdown
           align="left"
+          className="w-full"
           trigger={
             <button
               type="button"
-              className="flex w-full items-center gap-2.5 rounded-xl bg-muted px-3 py-2.5 text-left transition-colors hover:bg-muted/70"
+              className="flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-muted/70 px-3 py-2.5 text-left transition-colors hover:bg-muted"
             >
               <span
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-soft"
                 style={{ backgroundColor: activeWorkspace?.color }}
               >
-                {activeWorkspace?.type === "company" ? (
-                  <Building2 className="h-4 w-4" />
-                ) : (
-                  <UserRound className="h-4 w-4" />
-                )}
+                {activeWorkspace?.type === "company" ? <Building2 className="h-[18px] w-[18px]" /> : <UserRound className="h-[18px] w-[18px]" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-foreground">
-                  {activeWorkspace?.name}
-                </span>
-                <span className="block text-xs capitalize text-muted-foreground">
-                  {activeWorkspace?.type === "company" ? "Workspace Perusahaan" : "Workspace Pribadi"}
+                <span className="block truncate text-sm font-bold text-foreground">{activeWorkspace?.name}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {activeWorkspace?.type === "company" ? "Perusahaan" : "Pribadi"}
                 </span>
               </span>
               <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -103,88 +88,79 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           items={[
             ...workspaces.map((w) => ({
               label: w.name,
-              icon: <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: w.color }} />,
+              icon: <span className="block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: w.color }} />,
               onClick: () => {
                 setActiveWorkspace(w.id);
-                nav("/app/dashboard");
+                router.push("/app/dashboard");
               },
             })),
             { label: "", divider: true } as never,
-            {
-              label: "Tambah Workspace",
-              icon: <Plus className="h-4 w-4" />,
-              onClick: () => setWsModal(true),
-            },
+            { label: "Tambah workspace", icon: <Plus className="h-4 w-4" />, onClick: () => setWsModal(true) },
           ]}
         />
       </div>
 
       {/* Nav utama */}
-      <nav className="mt-4 space-y-0.5 px-3">
-        <NavItem
-          icon={<LayoutDashboard className="h-4 w-4" />}
-          label="Dashboard"
-          active={pathname === "/app/dashboard"}
-          onClick={() => nav("/app/dashboard")}
-        />
-        <NavItem
-          icon={<BarChart3 className="h-4 w-4" />}
-          label="Report"
-          active={pathname.startsWith("/app/report")}
-          onClick={() => nav("/app/report")}
-        />
-        <NavItem
-          icon={<ClipboardCheck className="h-4 w-4" />}
-          label="Review"
-          active={pathname.startsWith("/app/reviews")}
-          onClick={() => nav("/app/reviews")}
-        />
+      <nav className="mt-5 space-y-1 px-3" aria-label="Navigasi utama">
+        {NAV_ITEMS.map((n) => {
+          const active = n.match(pathname);
+          const Icon = n.icon;
+          return (
+            <button
+              key={n.href}
+              onClick={() => router.push(n.href)}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex h-10 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors",
+                active
+                  ? "bg-brand-600 text-white shadow-glow dark:bg-brand-500 dark:shadow-none"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.4 : 2} />
+              {n.label}
+            </button>
+          );
+        })}
       </nav>
 
       {/* Projects */}
       <div className="mt-6 flex min-h-0 flex-1 flex-col px-3">
-        <div className="mb-1.5 flex items-center justify-between px-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Project
-          </span>
+        <div className="mb-1.5 flex items-center justify-between px-3">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Project</span>
           <button
             onClick={() => setProjectModal(true)}
-            className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="Tambah project"
             title="Tambah project"
           >
             <Plus className="h-4 w-4" />
           </button>
         </div>
         <div className="scrollbar-thin -mr-1 flex-1 space-y-0.5 overflow-y-auto pr-1">
-          {wsProjects.length === 0 && (
-            <p className="px-2 py-3 text-xs text-muted-foreground">Belum ada project.</p>
-          )}
+          {wsProjects.length === 0 && <p className="px-3 py-3 text-xs text-muted-foreground">Belum ada project.</p>}
           {wsProjects.map((p) => {
-            const count = tasks.filter((t) => t.projectId === p.id).length;
+            const list = tasks.filter((t) => t.projectId === p.id);
+            const open = list.filter((t) => t.status !== "done").length;
             const active = pathname === `/app/projects/${p.id}`;
             return (
               <button
                 key={p.id}
-                onClick={() => nav(`/app/projects/${p.id}`)}
+                onClick={() => router.push(`/app/projects/${p.id}`)}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors",
-                  active
-                    ? "bg-brand-50 font-medium text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  "group flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-sm transition-colors",
+                  active ? "bg-muted font-semibold text-foreground" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                 )}
               >
-                <span className="text-base leading-none">{p.icon}</span>
-                <span className="min-w-0 flex-1 truncate text-left">{p.name}</span>
                 <span
-                  className={cn(
-                    "rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums",
-                    active
-                      ? "bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300"
-                      : "bg-muted text-muted-foreground"
-                  )}
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-sm leading-none"
+                  style={{ backgroundColor: `${p.color}22` }}
                 >
-                  {count}
+                  {p.icon}
                 </span>
+                <span className="min-w-0 flex-1 truncate text-left">{p.name}</span>
+                {open > 0 && <span className="text-xs font-semibold tabular-nums text-muted-foreground">{open}</span>}
               </button>
             );
           })}
@@ -192,28 +168,30 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       {/* User */}
-      <div className="flex items-center gap-1.5 border-t border-sidebar-border p-3">
+      <div className="flex items-center gap-1 border-t border-sidebar-border p-3">
         <Dropdown
           align="left"
           dropUp
+          className="min-w-0 flex-1"
           trigger={
-            <button className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-muted">
+            <button className="flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-muted">
               <Avatar name={user?.name ?? "User"} color={user?.avatarColor} size="sm" />
               <span className="min-w-0 flex-1 text-left">
-                <span className="block truncate text-sm font-medium text-foreground">
-                  {user?.name}
-                </span>
+                <span className="block truncate text-sm font-semibold text-foreground">{user?.name}</span>
                 <span className="block truncate text-xs text-muted-foreground">{user?.email}</span>
               </span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
             </button>
           }
           items={[
-            { label: "Pengaturan", icon: <Settings className="h-4 w-4" />, onClick: () => nav("/app/settings") },
+            { label: "Pengaturan", icon: <Settings className="h-4 w-4" />, onClick: () => router.push("/app/settings") },
             {
               label: "Muat ulang data",
               icon: <RotateCcw className="h-4 w-4" />,
-              onClick: handleReset,
+              onClick: () => {
+                useTrexo.setState({ bootstrapped: false });
+                void bootstrap();
+                router.replace("/app/dashboard");
+              },
             },
             { label: "", divider: true } as never,
             { label: "Keluar", icon: <LogOut className="h-4 w-4" />, danger: true, onClick: logout },
@@ -229,7 +207,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           try {
             await addWorkspace(data);
             setWsModal(false);
-            nav("/app/dashboard");
+            router.push("/app/dashboard");
           } catch (e) {
             console.error("[trexo] addWorkspace failed:", e);
           }
@@ -243,236 +221,12 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           try {
             const p = await addProject({ ...data, workspaceId: activeWorkspace.id });
             setProjectModal(false);
-            nav(`/app/projects/${p.id}`);
+            router.push(`/app/projects/${p.id}`);
           } catch (e) {
             console.error("[trexo] addProject failed:", e);
           }
         }}
       />
     </aside>
-  );
-}
-
-function NavItem({
-  icon,
-  label,
-  active,
-  onClick,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  active?: boolean;
-  onClick?: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
-        active
-          ? "bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground"
-      )}
-    >
-      {icon}
-      {label}
-    </button>
-  );
-}
-
-// ---------------------------------------------------------------
-// Modal: Tambah Workspace
-// ---------------------------------------------------------------
-function AddWorkspaceModal({
-  open,
-  onClose,
-  onCreate,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onCreate: (data: { name: string; type: WorkspaceType; color: string }) => void;
-}) {
-  const [name, setName] = useState("");
-  const [type, setType] = useState<WorkspaceType>("personal");
-  const [color, setColor] = useState(COLOR_PRESETS[0]);
-
-  const submit = () => {
-    if (!name.trim()) return;
-    onCreate({ name: name.trim(), type, color });
-    setName("");
-    setType("personal");
-    setColor(COLOR_PRESETS[0]);
-  };
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Tambah Workspace"
-      description="Pisahkan pekerjaan pribadi dan perusahaan."
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose}>
-            Batal
-          </Button>
-          <Button onClick={submit} disabled={!name.trim()}>
-            Buat Workspace
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-4">
-        <Input label="Nama Workspace" placeholder="cth. PT Sinar Teknologi" value={name} onChange={(e) => setName(e.target.value)} />
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-foreground">Tipe</label>
-          <div className="grid grid-cols-2 gap-2">
-            {([
-              { v: "personal", label: "Pribadi", icon: <UserRound className="h-4 w-4" /> },
-              { v: "company", label: "Perusahaan", icon: <Building2 className="h-4 w-4" /> },
-            ] as const).map((o) => (
-              <button
-                key={o.v}
-                onClick={() => setType(o.v)}
-                className={cn(
-                  "flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors",
-                  type === o.v
-                    ? "border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
-                    : "border-input text-muted-foreground hover:bg-muted"
-                )}
-              >
-                {o.icon}
-                {o.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <ColorPicker value={color} onChange={setColor} />
-      </div>
-    </Modal>
-  );
-}
-
-// ---------------------------------------------------------------
-// Modal: Tambah Project
-// ---------------------------------------------------------------
-function AddProjectModal({
-  open,
-  onClose,
-  onCreate,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onCreate: (data: { name: string; description: string; icon: string; color: string }) => void;
-}) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [icon, setIcon] = useState(PROJECT_ICONS[0]);
-  const [color, setColor] = useState(COLOR_PRESETS[0]);
-  const [iconOpen, setIconOpen] = useState(false);
-
-  const submit = () => {
-    if (!name.trim()) return;
-    onCreate({ name: name.trim(), description: description.trim(), icon, color });
-    setName("");
-    setDescription("");
-    setIcon(PROJECT_ICONS[0]);
-    setColor(COLOR_PRESETS[0]);
-    setIconOpen(false);
-  };
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Tambah Project"
-      description="Project mengelompokkan task-task terkait."
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose}>
-            Batal
-          </Button>
-          <Button onClick={submit} disabled={!name.trim()}>
-            Buat Project
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-4">
-        <div>
-          <div className="flex gap-3">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-foreground">Ikon</label>
-              <button
-                type="button"
-                onClick={() => setIconOpen((v) => !v)}
-                className={cn(
-                  "flex h-10 w-10 items-center justify-center rounded-lg border bg-card text-xl transition-colors",
-                  iconOpen ? "border-brand-500 ring-2 ring-brand-100 dark:ring-brand-500/30" : "border-input hover:border-slate-300 dark:hover:border-slate-600"
-                )}
-                aria-label="Pilih ikon"
-              >
-                {icon}
-              </button>
-            </div>
-            <div className="flex-1">
-              <Input label="Nama Project" placeholder="cth. Dashboard Analitik" value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-          </div>
-          {iconOpen && (
-            <div className="mt-2 grid grid-cols-8 gap-1 rounded-xl border border-border bg-card p-2">
-              {PROJECT_ICONS.map((ic) => (
-                <button
-                  key={ic}
-                  type="button"
-                  onClick={() => {
-                    setIcon(ic);
-                    setIconOpen(false);
-                  }}
-                  className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-md text-lg transition-colors",
-                    ic === icon ? "bg-brand-50 ring-2 ring-brand-400 dark:bg-brand-500/20 dark:ring-brand-500/40" : "hover:bg-muted"
-                  )}
-                >
-                  {ic}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <Textarea label="Deskripsi (opsional)" rows={2} placeholder="Tujuan project ini…" value={description} onChange={(e) => setDescription(e.target.value)} />
-        <ColorPicker label="Warna" value={color} onChange={setColor} />
-      </div>
-    </Modal>
-  );
-}
-
-function ColorPicker({
-  value,
-  onChange,
-  label = "Warna aksen",
-}: {
-  value: string;
-  onChange: (c: string) => void;
-  label?: string;
-}) {
-  return (
-    <div>
-      <label className="mb-1.5 block text-sm font-medium text-foreground">{label}</label>
-      <div className="flex flex-wrap gap-2">
-        {COLOR_PRESETS.map((c) => (
-          <button
-            key={c}
-            onClick={() => onChange(c)}
-            className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-lg transition-transform hover:scale-110",
-              value === c && "ring-2 ring-offset-2 ring-offset-card"
-            )}
-            style={{ backgroundColor: c, boxShadow: value === c ? `0 0 0 2px ${c}` : undefined }}
-          >
-            {value === c && <Check className="h-4 w-4 text-white" strokeWidth={3} />}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }

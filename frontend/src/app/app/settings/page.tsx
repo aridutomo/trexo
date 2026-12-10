@@ -3,163 +3,157 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { User, RotateCcw, LogOut, Shield, Palette } from "lucide-react";
+import { Mail, Moon, Sun, RotateCcw, LogOut, UserRound, KeyRound, Monitor } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useTrexo } from "@/lib/store";
 import { useLogout } from "@/hooks/useLogout";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Avatar } from "@/components/ui/Avatar";
-import { Card, CardHeader, CardBody } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
+import { ListGroup, ListRow } from "@/components/ui/ListRow";
+
+const THEMES = [
+  { value: "light", label: "Terang", icon: Sun },
+  { value: "dark", label: "Gelap", icon: Moon },
+  { value: "system", label: "Perangkat", icon: Monitor },
+] as const;
+
+/** Mini pratinjau tampilan aplikasi untuk tiap tema. */
+function ThemePreview({ kind }: { kind: "light" | "dark" | "system" }) {
+  const pane = (dark: boolean) => (
+    <div className={cn("flex h-full flex-1 flex-col gap-1 p-1.5", dark ? "bg-[#0b0d12]" : "bg-[#f2f4f8]")}>
+      <div className={cn("h-1.5 w-2/3 rounded-sm", dark ? "bg-slate-500" : "bg-slate-300")} />
+      <div className={cn("flex-1 rounded", dark ? "bg-[#1a1d27]" : "bg-white shadow-sm")}>
+        <div className="m-1 h-1 w-1/2 rounded-sm bg-brand-500" />
+      </div>
+    </div>
+  );
+  return (
+    <div className="flex h-16 w-full overflow-hidden rounded-xl ring-1 ring-black/5 dark:ring-white/10" aria-hidden>
+      {kind === "system" ? (
+        <>
+          {pane(false)}
+          {pane(true)}
+        </>
+      ) : (
+        pane(kind === "dark")
+      )}
+    </div>
+  );
+}
+
+function GroupLabel({ children }: { children: React.ReactNode }) {
+  return <p className="mb-2 mt-1 px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">{children}</p>;
+}
 
 export default function SettingsPage() {
   const router = useRouter();
   const user = useTrexo((s) => s.user);
   const bootstrap = useTrexo((s) => s.bootstrap);
   const logout = useLogout();
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const provider = user?.authProvider === "google" ? "Google" : "Kode email (OTP)";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 lg:p-8">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 pt-4 lg:px-8 lg:pt-8">
+      {/* Profil */}
+      <section className="flex flex-col items-center rounded-3xl bg-card px-5 py-7 text-center shadow-card">
+        <Avatar name={user?.name ?? "U"} color={user?.avatarColor} size="lg" className="h-20 w-20 text-2xl" />
+        <h2 className="mt-3 text-xl font-extrabold tracking-tight text-foreground">{user?.name}</h2>
+        <p className="text-sm text-muted-foreground">{user?.email}</p>
+      </section>
+
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">Pengaturan</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Kelola profil dan preferensi akun Anda.</p>
+        <GroupLabel>Akun</GroupLabel>
+        <ListGroup>
+          <ListRow icon={<UserRound />} iconClassName="bg-brand-600 text-white" label="Nama" value={<span className="block max-w-[11rem] truncate">{user?.name}</span>} />
+          <ListRow icon={<Mail />} iconClassName="bg-sky-500 text-white" label="Email" value={<span className="block max-w-[11rem] truncate">{user?.email}</span>} />
+          <ListRow icon={<KeyRound />} iconClassName="bg-emerald-500 text-white" label="Cara masuk" value={provider} />
+        </ListGroup>
       </div>
 
-      {/* Profile */}
-      <Card>
-        <CardHeader>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <User className="h-4 w-4 text-muted-foreground" /> Profil
-          </h3>
-        </CardHeader>
-        <CardBody className="space-y-4">
-          <div className="flex items-center gap-4">
-            <Avatar name={user?.name ?? "U"} color={user?.avatarColor} size="lg" />
-            <div>
-              <p className="font-semibold text-foreground">{user?.name}</p>
-              <p className="text-sm text-muted-foreground">{user?.email}</p>
-              <span className="mt-1 inline-block rounded-md bg-brand-50 px-2 py-0.5 text-xs font-medium capitalize text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
-                Login via {user?.authProvider}
-              </span>
+      <div>
+        <GroupLabel>Tampilan</GroupLabel>
+        <ListGroup>
+          <div className="p-3" role="radiogroup" aria-label="Tema tampilan">
+            <div className="grid grid-cols-3 gap-2.5">
+              {THEMES.map((t) => {
+                const on = mounted && theme === t.value;
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setTheme(t.value)}
+                    className={cn(
+                      "flex cursor-pointer flex-col items-center gap-2 rounded-2xl p-2 pb-2.5 transition-all duration-200 ease-out active:scale-[0.97]",
+                      on ? "bg-brand-50 ring-2 ring-brand-500 dark:bg-brand-500/10" : "ring-1 ring-border hover:bg-muted/60"
+                    )}
+                  >
+                    <ThemePreview kind={t.value} />
+                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
+                      <t.icon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                      {t.label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+            <p className="mt-3 px-1 text-xs text-muted-foreground">
+              {mounted && theme === "system"
+                ? `Mengikuti pengaturan perangkat (sekarang ${resolvedTheme === "dark" ? "gelap" : "terang"}).`
+                : "Pilih Perangkat agar tema berganti otomatis mengikuti HP/komputer."}
+            </p>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input label="Nama" defaultValue={user?.name} disabled />
-            <Input label="Email" defaultValue={user?.email} disabled />
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Mode demo: perubahan profil nonaktif. Pada produksi tersambung ke backend.
-          </p>
-        </CardBody>
-      </Card>
+        </ListGroup>
+      </div>
 
-      {/* Preferences */}
-      <Card>
-        <CardHeader>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Palette className="h-4 w-4 text-muted-foreground" /> Preferensi
-          </h3>
-        </CardHeader>
-        <CardBody className="space-y-3">
-          <ToggleRow label="Notifikasi email" description="Pengingat jatuh tempo task." defaultOn />
-          <ThemeToggleRow />
-        </CardBody>
-      </Card>
+      <div>
+        <GroupLabel>Data</GroupLabel>
+        <ListGroup>
+          <ListRow icon={<RotateCcw />} iconClassName="bg-amber-500 text-white" label="Muat ulang data" sublabel="Ambil ulang semua data dari server" chevron onClick={() => setConfirmReset(true)} />
+        </ListGroup>
+      </div>
 
-      {/* Danger zone */}
-      <Card className="border-rose-200 dark:border-rose-500/30">
-        <CardHeader>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-rose-700 dark:text-rose-400">
-            <Shield className="h-4 w-4" /> Zona Berbahaya
-          </h3>
-        </CardHeader>
-        <CardBody className="flex flex-wrap items-center gap-3">
-          <Button variant="outline" onClick={() => setConfirmReset(true)}>
-            <RotateCcw className="h-4 w-4" />
-            Muat Ulang Data
-          </Button>
-          <Button variant="outline" onClick={logout}>
-            <LogOut className="h-4 w-4" />
-            Keluar
-          </Button>
-        </CardBody>
-      </Card>
+      <ListGroup>
+        <ListRow icon={<LogOut />} iconClassName="bg-rose-500/10 text-rose-600 dark:text-rose-400" label="Keluar" danger onClick={logout} />
+      </ListGroup>
 
       <Modal
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
-        title="Muat ulang data dari server?"
-        description="Data lokal akan disinkronkan ulang dengan backend."
+        title="Muat ulang data?"
+        description="Semua data diambil ulang dari server. Perubahan yang belum tersimpan akan hilang."
         size="sm"
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirmReset(false)}>Batal</Button>
             <Button
-              variant="danger"
+              loading={reloading}
               onClick={() => {
+                setReloading(true);
+                useTrexo.setState({ bootstrapped: false });
                 void bootstrap().finally(() => {
+                  setReloading(false);
                   setConfirmReset(false);
                   router.replace("/app/dashboard");
                 });
               }}
             >
               <RotateCcw className="h-4 w-4" />
-              Muat Ulang
+              Muat ulang
             </Button>
           </>
         }
       >
-        <p className="text-sm text-muted-foreground">Perubahan lokal yang belum tersinkron akan hilang.</p>
+        <span className="sr-only">Konfirmasi muat ulang</span>
       </Modal>
-    </div>
-  );
-}
-
-function ThemeToggleRow() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const on = mounted && resolvedTheme === "dark";
-
-  return (
-    <div className="flex items-center justify-between">
-      <div>
-        <p className="text-sm font-medium text-foreground">Mode gelap</p>
-        <p className="text-xs text-muted-foreground">Tampilan gelap untuk kenyamanan mata.</p>
-      </div>
-      <button
-        onClick={() => setTheme(on ? "light" : "dark")}
-        role="switch"
-        aria-checked={on}
-        className={`relative h-6 w-11 cursor-pointer rounded-full transition-colors duration-200 ${on ? "bg-brand-600" : "bg-muted-foreground/30"}`}
-      >
-        <span
-          className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${on ? "translate-x-5" : "translate-x-0"}`}
-        />
-      </button>
-    </div>
-  );
-}
-
-function ToggleRow({ label, description, defaultOn = false }: { label: string; description: string; defaultOn?: boolean }) {
-  const [on, setOn] = useState(defaultOn);
-  return (
-    <div className="flex items-center justify-between">
-      <div>
-        <p className="text-sm font-medium text-foreground">{label}</p>
-        <p className="text-xs text-muted-foreground">{description}</p>
-      </div>
-      <button
-        onClick={() => setOn((v) => !v)}
-        role="switch"
-        aria-checked={on}
-        className={`relative h-6 w-11 cursor-pointer rounded-full transition-colors duration-200 ${on ? "bg-brand-600" : "bg-muted-foreground/30"}`}
-      >
-        <span
-          className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${on ? "translate-x-5" : "translate-x-0"}`}
-        />
-      </button>
     </div>
   );
 }

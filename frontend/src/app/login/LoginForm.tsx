@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Mail, ArrowRight, ArrowLeft, User as UserIcon, CheckCircle2, KanbanSquare, BarChart3, KeyRound } from "lucide-react";
+import { Mail, ArrowRight, ArrowLeft, User as UserIcon, CheckCircle2, KanbanSquare, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { TrexoLogo, TrexoWordmarkLight } from "@/components/brand/TrexoLogo";
+import { TrexoWordmarkLight } from "@/components/brand/TrexoLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { EnvBadge } from "@/components/layout/EnvBadge";
 import { authClient } from "@/lib/auth-client";
@@ -116,58 +116,47 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
         : "Daftar untuk mulai mengatur pekerjaan Anda.";
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Panel brand */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-slate-950 p-12 text-white lg:flex">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(55% 55% at 15% 12%, rgba(59,130,246,0.55) 0%, transparent 60%), radial-gradient(45% 45% at 88% 28%, rgba(96,165,250,0.35) 0%, transparent 55%), radial-gradient(60% 60% at 70% 95%, rgba(37,99,235,0.50) 0%, transparent 60%)",
-          }}
-        />
-        <div
-          className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full opacity-30 blur-3xl"
-          style={{ background: "rgba(147,197,253,0.55)" }}
-        />
-        <div className="relative">
+    <div className="flex min-h-dvh flex-col bg-background lg:flex-row">
+      {/* Panel brand — desktop: setengah layar; HP: hero ringkas di atas */}
+      <div className="relative flex flex-col overflow-hidden bg-gradient-to-br from-brand-500 via-brand-700 to-indigo-900 px-6 pb-16 pt-safe text-white lg:w-1/2 lg:justify-between lg:p-12">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-indigo-400/30 blur-3xl" aria-hidden />
+        <div className="relative flex items-center justify-between pt-5 lg:pt-0">
           <TrexoWordmarkLight />
+          <div className="flex items-center gap-2 lg:hidden">
+            <EnvBadge />
+            <ThemeToggle className="text-white/80 hover:bg-white/10 hover:text-white" />
+          </div>
         </div>
-        <div className="relative max-w-md">
-          <h1 className="text-4xl font-bold leading-tight tracking-tight">
-            Atur pekerjaan pribadi &amp; perusahaan dalam satu tempat.
+        <div className="relative mt-8 max-w-md lg:mt-0">
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight lg:text-5xl">
+            Semua pekerjaanmu, rapi di satu tempat.
           </h1>
-          <p className="mt-4 text-base text-slate-300">
-            Trexo menyatukan workspace, project, dan task dengan Kanban yang ringan serta
-            reporting yang siap diekspor.
+          <p className="mt-3 text-[15px] leading-relaxed text-white/80 lg:mt-5 lg:text-lg">
+            Workspace, project, task, dan review — ringan di HP, lengkap di desktop.
           </p>
-          <ul className="mt-8 space-y-3.5">
+          <ul className="mt-10 hidden space-y-4 lg:block">
             {highlights.map((h) => (
-              <li key={h.text} className="flex items-start gap-3 text-sm text-slate-200">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10">
-                  <h.icon className="h-4 w-4 text-brand-300" />
+              <li key={h.text} className="flex items-start gap-3 text-[15px] text-white/90">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                  <h.icon className="h-4 w-4 text-white" aria-hidden />
                 </span>
                 {h.text}
               </li>
             ))}
           </ul>
         </div>
-        <div className="relative text-xs text-slate-400">
-          © {new Date().getFullYear()} Trexo. Dibuat untuk produktivitas.
-        </div>
+        <div className="relative hidden text-xs text-white/60 lg:block">© {new Date().getFullYear()} Trexo</div>
       </div>
 
-      {/* Panel form */}
-      <div className="relative flex w-full flex-col items-center justify-center px-6 py-16 lg:w-1/2">
-        <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-6">
+      {/* Panel form — HP: kartu "sheet" yang menimpa hero */}
+      <div className="relative -mt-8 flex flex-1 flex-col items-center rounded-t-2xl bg-background px-6 pb-safe pt-8 lg:mt-0 lg:justify-center lg:rounded-none lg:py-16">
+        <div className="absolute right-6 top-6 hidden items-center gap-2 lg:flex">
           <EnvBadge />
           <ThemeToggle />
         </div>
-        <div className="w-full max-w-sm">
-          <div className="mb-8 flex flex-col items-center text-center lg:hidden">
-            <TrexoLogo className="h-12 w-12" />
-          </div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">{title}</h2>
+        <div className="w-full max-w-sm pb-8">
+          <h2 className="text-2xl font-extrabold tracking-tight text-foreground">{title}</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
 
           {step === "email" ? (
@@ -186,7 +175,7 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
                     {!googlePending && <GoogleIcon />}
                     {mode === "login" ? "Masuk dengan Google" : "Daftar dengan Google"}
                   </Button>
-                  <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
+                  <div className="my-6 flex items-center gap-3 text-xs font-medium text-muted-foreground">
                     <span className="h-px flex-1 bg-border" />
                     atau dengan email
                     <span className="h-px flex-1 bg-border" />
@@ -226,7 +215,7 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
-                {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
+                {error && <p role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">{error}</p>}
                 <Button type="submit" size="lg" className="w-full" loading={pending} disabled={googlePending}>
                   Kirim kode ke email
                   <ArrowRight className="h-4 w-4" />
@@ -242,7 +231,7 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
               }}
             >
               {info && (
-                <p className="rounded-xl border border-border bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">{info}</p>
+                <p role="status" className="rounded-2xl bg-brand-50 px-4 py-3 text-sm leading-relaxed text-brand-800 dark:bg-brand-500/10 dark:text-brand-200">{info}</p>
               )}
               <Input
                 ref={otpRef}
@@ -253,8 +242,7 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
                 pattern="[0-9]{6}"
                 maxLength={6}
                 placeholder="123456"
-                leftIcon={<KeyRound className="h-4 w-4" />}
-                className="text-lg tracking-[0.4em]"
+                className="h-16 text-center text-3xl font-bold tracking-[0.5em] sm:h-16 sm:text-3xl"
                 value={otp}
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "").slice(0, 6);
@@ -263,7 +251,7 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
                 }}
                 required
               />
-              {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
+              {error && <p role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">{error}</p>}
               <Button type="submit" size="lg" className="w-full" loading={pending} disabled={otp.length !== 6}>
                 {mode === "login" ? "Masuk" : "Daftar"}
                 <ArrowRight className="h-4 w-4" />
@@ -275,7 +263,7 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
                     setStep("email");
                     setError(undefined);
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1 text-muted-foreground hover:text-foreground"
+                  className="-ml-2 inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg px-2 font-medium text-muted-foreground hover:text-foreground"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" /> Ganti email
                 </button>
@@ -283,7 +271,7 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
                   type="button"
                   disabled={cooldown > 0 || pending}
                   onClick={() => void requestOtp()}
-                  className="cursor-pointer font-semibold text-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-muted-foreground dark:text-brand-400"
+                  className="-mr-2 min-h-[44px] cursor-pointer rounded-lg px-2 font-semibold text-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-muted-foreground dark:text-brand-400"
                 >
                   {cooldown > 0 ? `Kirim ulang (${cooldown})` : "Kirim ulang kode"}
                 </button>
@@ -297,14 +285,14 @@ export function LoginForm({ googleEnabled, initialError }: { googleEnabled: bool
               <button
                 type="button"
                 onClick={() => switchMode(mode === "login" ? "register" : "login")}
-                className="cursor-pointer font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
+                className="min-h-[44px] cursor-pointer px-1 font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
               >
                 {mode === "login" ? "Daftar di sini" : "Masuk"}
               </button>
             </p>
           )}
 
-          <div className="mt-6 rounded-xl border border-border bg-muted/50 px-4 py-3 text-center text-xs text-muted-foreground">
+          <div className="mt-6 rounded-2xl bg-muted/70 px-4 py-3 text-center text-xs leading-relaxed text-muted-foreground">
             Tanpa password — masuk dengan kode sekali pakai yang dikirim ke email{googleEnabled ? " atau akun Google" : ""}.
           </div>
         </div>

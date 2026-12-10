@@ -153,7 +153,7 @@ export function CommandPalette({ open, onClose }: Props) {
         className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm animate-fade-in dark:bg-black/70"
         onClick={onClose}
       />
-      <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lift animate-scale-in">
+      <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-3xl bg-popover shadow-float ring-1 ring-border/60 text-popover-foreground shadow-lift animate-scale-in">
         <div className="flex items-center gap-3 border-b border-border px-4">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input

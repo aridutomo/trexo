@@ -100,7 +100,7 @@ export function DatePicker({
           }
         }}
         className={cn(
-          "flex h-10 w-full cursor-pointer items-center gap-2 rounded-xl border border-input bg-card px-3 text-left text-sm text-foreground transition-colors focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-500/15",
+          "flex h-12 w-full cursor-pointer items-center gap-2.5 rounded-xl bg-card px-3.5 text-left text-base text-foreground ring-1 ring-inset ring-input transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500 sm:h-11 sm:text-sm",
           disabled && "cursor-not-allowed opacity-60",
         )}
       >
@@ -116,7 +116,7 @@ export function DatePicker({
               onChange(undefined);
             }}
             aria-label="Hapus tanggal"
-            className="shrink-0 rounded-md p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -124,13 +124,13 @@ export function DatePicker({
       </div>
 
       {open && (
-        <div className="absolute left-0 top-full z-30 mt-1.5 w-[19rem] origin-top-left rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-lift animate-scale-in">
+        <div className="absolute left-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] origin-top-left rounded-3xl bg-popover p-3.5 text-popover-foreground shadow-float ring-1 ring-border/60 animate-scale-in">
           {/* Header bulan */}
           <div className="mb-2 flex items-center justify-between">
             <button
               type="button"
               onClick={() => setView((v) => subMonths(v, 1))}
-              className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               aria-label="Bulan sebelumnya"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -141,7 +141,7 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => setView((v) => addMonths(v, 1))}
-              className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               aria-label="Bulan berikutnya"
             >
               <ChevronRight className="h-4 w-4" />
@@ -172,10 +172,10 @@ export function DatePicker({
                   type="button"
                   onClick={() => selectDay(d)}
                   className={cn(
-                    "aspect-square rounded-lg text-sm transition-colors hover:bg-muted",
+                    "aspect-square cursor-pointer rounded-full text-sm font-medium transition-colors hover:bg-muted",
                     off ? "text-muted-foreground/40" : "text-foreground",
                     today && !isSel && "font-semibold text-brand-600 dark:text-brand-400",
-                    isSel && "bg-brand-500 font-semibold text-white hover:bg-brand-600",
+                    isSel && "bg-brand-600 font-bold text-white hover:bg-brand-700",
                   )}
                 >
                   {format(d, "d")}
@@ -189,7 +189,7 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => selectDay(new Date())}
-              className="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="min-h-[36px] cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               Hari ini
             </button>
@@ -200,7 +200,7 @@ export function DatePicker({
                   onChange(undefined);
                   setOpen(false);
                 }}
-                className="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                className="min-h-[36px] cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
               >
                 Hapus
               </button>

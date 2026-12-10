@@ -54,34 +54,35 @@ export function KanbanBoard({ tasks, onAdd }: Props) {
                   ref={provided.innerRef}
                   {...provided.droppableProps}
                   className={cn(
-                    "flex w-[280px] shrink-0 snap-start flex-col rounded-2xl border transition-colors sm:w-[300px]",
+                    "flex w-[300px] shrink-0 snap-start flex-col rounded-2xl transition-colors xl:w-auto xl:min-w-0 xl:flex-1",
                     snapshot.isDraggingOver
-                      ? "border-brand-400 bg-brand-50/60 dark:border-brand-500/40 dark:bg-brand-500/10"
-                      : "border-border bg-muted/50"
+                      ? "bg-brand-500/10 ring-2 ring-inset ring-brand-400/60"
+                      : "bg-muted/60 dark:bg-muted/40"
                   )}
                 >
                   {/* Header kolom */}
-                  <div className="flex items-center justify-between px-3.5 py-3">
+                  <div className="flex items-center justify-between px-4 pb-2 pt-3.5">
                     <div className="flex items-center gap-2">
                       <span className={cn("h-2.5 w-2.5 rounded-full", meta.dot)} />
-                      <span className="text-sm font-semibold text-foreground">{meta.label}</span>
-                      <span className="rounded-md bg-card px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground ring-1 ring-border">
+                      <span className="text-sm font-bold text-foreground">{meta.label}</span>
+                      <span className="rounded-lg bg-card px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground shadow-soft">
                         {list.length}
                       </span>
                     </div>
                     <button
                       onClick={() => onAdd(status)}
-                      className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-card hover:text-brand-600 dark:hover:text-brand-400"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-brand-600 dark:hover:text-brand-400"
                       title={`Tambah task di ${meta.label}`}
+                      aria-label={`Tambah task di ${meta.label}`}
                     >
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
 
                   {/* Cards */}
-                  <div className="flex min-h-[8rem] flex-col gap-2.5 px-2.5 pb-3 pt-1">
+                  <div className="flex min-h-[10rem] flex-col gap-2.5 px-2.5 pb-3 pt-1">
                     {list.length === 0 && !snapshot.isDraggingOver && (
-                      <div className="rounded-xl border border-dashed border-border py-6 text-center text-xs text-muted-foreground">
+                      <div className="rounded-2xl border-2 border-dashed border-border py-8 text-center text-xs font-medium text-muted-foreground">
                         Tarik task ke sini
                       </div>
                     )}

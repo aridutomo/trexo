@@ -34,8 +34,8 @@ export function KanbanCard({ task, index, commentCount }: Props) {
           }}
           style={provided.draggableProps.style}
           className={cn(
-            "group cursor-pointer rounded-2xl border border-border bg-card p-3.5 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift active:translate-y-0 dark:hover:border-brand-500/40",
-            snapshot.isDragging && "rotate-1 border-brand-300 shadow-lift dark:border-brand-500/50"
+            "group cursor-pointer rounded-2xl bg-card p-4 shadow-card transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0",
+            snapshot.isDragging && "rotate-2 shadow-float ring-2 ring-brand-400"
           )}
         >
           <div className="mb-2 flex items-start justify-between gap-2">
@@ -47,7 +47,7 @@ export function KanbanCard({ task, index, commentCount }: Props) {
             <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
           </div>
 
-          <h4 className="text-sm font-semibold leading-snug text-foreground">{task.name}</h4>
+          <h4 className="text-[15px] font-semibold leading-snug text-foreground">{task.name}</h4>
           {task.description && (
             <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{task.description}</p>
           )}

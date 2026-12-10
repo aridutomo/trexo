@@ -154,7 +154,8 @@ export function RequestReviewModal({ open, onClose, projectId, projectName, task
               readOnly
               value={link}
               onFocus={(e) => e.currentTarget.select()}
-              className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-muted px-3 text-sm text-foreground"
+              aria-label="Link review"
+              className="h-11 min-w-0 flex-1 rounded-xl bg-muted px-3.5 text-sm text-foreground"
             />
             <Button onClick={copy}>
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -200,18 +201,17 @@ export function RequestReviewModal({ open, onClose, projectId, projectName, task
           />
         </div>
         <div>
-          <span className="mb-1.5 block text-sm font-medium text-foreground">Link berlaku</span>
+          <span className="mb-1.5 block text-[13px] font-semibold text-foreground">Link berlaku</span>
           <div className="flex flex-wrap gap-2">
             {EXPIRY_OPTIONS.map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setDays(d)}
+                aria-pressed={days === d}
                 className={cn(
-                  "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
-                  days === d
-                    ? "border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
-                    : "border-input text-muted-foreground hover:bg-muted",
+                  "h-10 cursor-pointer rounded-lg px-4 text-sm font-semibold transition-colors",
+                  days === d ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:text-foreground",
                 )}
               >
                 {d} hari
@@ -221,11 +221,11 @@ export function RequestReviewModal({ open, onClose, projectId, projectName, task
         </div>
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-sm font-medium text-foreground">Task yang direview</span>
+            <span className="text-[13px] font-semibold text-foreground">Task yang direview</span>
             {candidates.length > 0 && (
               <button
                 type="button"
-                className="text-xs font-medium text-brand-600 hover:underline"
+                className="h-9 cursor-pointer rounded-lg px-3 text-xs font-semibold text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10"
                 onClick={() =>
                   setSelected(selected.size === candidates.length ? new Set() : new Set(candidates.map((t) => t.id)))
                 }
@@ -235,22 +235,22 @@ export function RequestReviewModal({ open, onClose, projectId, projectName, task
             )}
           </div>
           {candidates.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+            <p className="rounded-2xl bg-muted p-4 text-center text-sm text-muted-foreground">
               Tidak ada task yang belum selesai di project ini.
             </p>
           ) : (
-            <div className="scrollbar-thin max-h-64 space-y-1 overflow-y-auto rounded-xl border border-border p-1.5">
+            <div className="scrollbar-thin max-h-72 space-y-0.5 overflow-y-auto rounded-2xl bg-muted/60 p-1.5">
               {candidates.map((t) => (
                 <label
                   key={t.id}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 hover:bg-muted"
+                  className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl px-3 py-2 hover:bg-card"
                   onClick={(e) => {
                     e.preventDefault();
                     toggle(t.id);
                   }}
                 >
                   <Checkbox checked={selected.has(t.id)} aria-label={t.name} />
-                  <span className="min-w-0 flex-1 truncate text-sm text-foreground">{t.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-[15px] text-foreground">{t.name}</span>
                   <Badge tone={t.status === "review" ? "amber" : t.status === "in_progress" ? "blue" : "slate"}>
                     {STATUS_META[t.status].label}
                   </Badge>

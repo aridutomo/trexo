@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
-  ArrowLeft, Check, Copy, Mail, Lock, Unlock, CalendarPlus, Trash2, RotateCcw, CircleCheckBig, ExternalLink,
+  Check, Copy, Mail, Lock, Unlock, CalendarPlus, Trash2, RotateCcw, CircleCheckBig, ExternalLink,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useTrexo } from "@/lib/store";
@@ -64,13 +64,20 @@ export default function ReviewDetailPage() {
 
   if (error && !review) {
     return (
-      <div className="p-8 text-center">
+      <div className="px-4 pt-8 text-center">
         <p className="text-sm text-rose-600">{error}</p>
         <Link href="/app/reviews" className="mt-3 inline-block text-sm text-brand-600 hover:underline">Kembali</Link>
       </div>
     );
   }
-  if (!review) return <p className="p-8 text-sm text-muted-foreground">Memuat…</p>;
+  if (!review)
+    return (
+      <div className="mx-auto max-w-4xl space-y-4 px-4 pt-4 lg:px-8 lg:pt-8" aria-busy="true" aria-label="Memuat">
+        <div className="skeleton h-24 rounded-3xl" />
+        <div className="skeleton h-40 rounded-3xl" />
+        <div className="skeleton h-64 rounded-3xl" />
+      </div>
+    );
 
   const link = reviewLink(review.token);
   const isOpen = review.status === "open" && !review.expired;
@@ -78,15 +85,12 @@ export default function ReviewDetailPage() {
   const taskStatus = (it: ReviewItem) => tasks.find((t) => t.id === it.taskId)?.status ?? it.taskStatus;
 
   return (
-    <div className="p-4 lg:p-8">
+    <div className="px-4 pt-4 lg:px-8 lg:pt-8">
       <div className="mx-auto max-w-4xl space-y-5">
-        <Link href="/app/reviews" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-3.5 w-3.5" /> Semua review
-        </Link>
 
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">{review.title}</h1>
+            <h2 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">{review.title}</h2>
             {reviewStateBadge(review)}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -103,7 +107,8 @@ export default function ReviewDetailPage() {
                 readOnly
                 value={link}
                 onFocus={(e) => e.currentTarget.select()}
-                className={cn("h-10 min-w-0 flex-1 rounded-xl border border-input bg-muted px-3 text-sm", !isOpen && "line-through opacity-60")}
+                aria-label="Link review"
+                className={cn("h-11 min-w-0 flex-1 rounded-xl bg-muted px-3.5 text-sm text-foreground", !isOpen && "line-through opacity-60")}
               />
               <Button
                 onClick={async () => {
@@ -154,11 +159,11 @@ export default function ReviewDetailPage() {
         {/* Item */}
         <Card>
           <CardHeader>
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="text-[15px] font-bold text-foreground">
               Task ({review.approved}/{review.total} oke)
             </h3>
           </CardHeader>
-          <div className="divide-y divide-border">
+          <div className="divide-y divide-border/70">
             {review.items.map((it) => {
               const st = taskStatus(it);
               return (
@@ -194,7 +199,7 @@ export default function ReviewDetailPage() {
                         </Button>
                       )}
                       <Link href={`/app/tasks/${it.taskId}`}>
-                        <Button size="sm" variant="ghost"><ExternalLink className="h-3.5 w-3.5" /></Button>
+                        <Button size="sm" variant="ghost" aria-label="Buka task"><ExternalLink className="h-4 w-4" /></Button>
                       </Link>
                     </div>
                   </div>
@@ -215,7 +220,7 @@ export default function ReviewDetailPage() {
 
         {/* Riwayat */}
         <Card>
-          <CardHeader><h3 className="text-sm font-semibold text-foreground">Riwayat</h3></CardHeader>
+          <CardHeader><h3 className="text-[15px] font-bold text-foreground">Riwayat</h3></CardHeader>
           <CardBody>
             {review.feedback.length === 0 ? (
               <p className="text-sm text-muted-foreground">Belum ada aktivitas dari reviewer.</p>

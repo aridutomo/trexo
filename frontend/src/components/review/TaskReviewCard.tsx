@@ -21,12 +21,12 @@ export function TaskReviewCard({ taskId }: { taskId: string }) {
 
   return (
     <Card className="p-5">
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+      <h3 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground">
         <ClipboardCheck className="h-4 w-4" /> Review
       </h3>
       <div className="space-y-3">
         {reviews.map((r) => (
-          <Link key={r.itemId} href={`/app/reviews/${r.reviewId}`} className="block rounded-xl border border-border p-3 hover:bg-muted/50">
+          <Link key={r.itemId} href={`/app/reviews/${r.reviewId}`} className="pressable block rounded-2xl bg-muted/60 p-3.5 hover:bg-muted">
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-sm font-medium text-foreground">{r.reviewerName}</span>
               <Badge tone={DECISION_META[r.decision].tone} dot>{DECISION_META[r.decision].label}</Badge>

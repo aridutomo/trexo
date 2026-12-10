@@ -81,7 +81,7 @@ export function MobileSearchOverlay({ open, onClose }: Props) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari task…"
-            className="h-11 w-full rounded-xl border border-input bg-muted pl-9 pr-3 text-[15px] text-foreground placeholder:text-muted-foreground focus:border-brand-400 focus:bg-card focus:outline-none focus:ring-2 focus:ring-brand-500/15"
+            className="h-11 w-full rounded-xl border border-input bg-muted pl-9 pr-3 text-base text-foreground placeholder:text-muted-foreground focus:border-brand-400 focus:bg-card focus:outline-none focus:ring-2 focus:ring-brand-500/15"
           />
         </div>
         <button
