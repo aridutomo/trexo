@@ -3,14 +3,44 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Mail, Moon, RotateCcw, LogOut, UserRound, KeyRound, Monitor } from "lucide-react";
+import { Mail, Moon, Sun, RotateCcw, LogOut, UserRound, KeyRound, Monitor } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useTrexo } from "@/lib/store";
 import { useLogout } from "@/hooks/useLogout";
 import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
 import { Modal } from "@/components/ui/Modal";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
-import { Switch } from "@/components/ui/Switch";
+
+const THEMES = [
+  { value: "light", label: "Terang", icon: Sun },
+  { value: "dark", label: "Gelap", icon: Moon },
+  { value: "system", label: "Perangkat", icon: Monitor },
+] as const;
+
+/** Mini pratinjau tampilan aplikasi untuk tiap tema. */
+function ThemePreview({ kind }: { kind: "light" | "dark" | "system" }) {
+  const pane = (dark: boolean) => (
+    <div className={cn("flex h-full flex-1 flex-col gap-1 p-1.5", dark ? "bg-[#0b0d12]" : "bg-[#f2f4f8]")}>
+      <div className={cn("h-1.5 w-2/3 rounded-sm", dark ? "bg-slate-500" : "bg-slate-300")} />
+      <div className={cn("flex-1 rounded", dark ? "bg-[#1a1d27]" : "bg-white shadow-sm")}>
+        <div className="m-1 h-1 w-1/2 rounded-sm bg-brand-500" />
+      </div>
+    </div>
+  );
+  return (
+    <div className="flex h-16 w-full overflow-hidden rounded-xl ring-1 ring-black/5 dark:ring-white/10" aria-hidden>
+      {kind === "system" ? (
+        <>
+          {pane(false)}
+          {pane(true)}
+        </>
+      ) : (
+        pane(kind === "dark")
+      )}
+    </div>
+  );
+}
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
   return <p className="mb-2 mt-1 px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">{children}</p>;
@@ -50,16 +80,37 @@ export default function SettingsPage() {
       <div>
         <GroupLabel>Tampilan</GroupLabel>
         <ListGroup>
-          <ListRow icon={<Moon />} iconClassName="bg-indigo-500 text-white" label="Mode gelap" sublabel={mounted && theme === "system" ? "Mengikuti perangkat" : undefined}>
-            <Switch
-              checked={mounted && resolvedTheme === "dark"}
-              onChange={(v) => setTheme(v ? "dark" : "light")}
-              label="Mode gelap"
-            />
-          </ListRow>
-          <ListRow icon={<Monitor />} iconClassName="bg-slate-500 text-white" label="Ikuti perangkat">
-            <Switch checked={mounted && theme === "system"} onChange={(v) => setTheme(v ? "system" : resolvedTheme ?? "light")} label="Tema mengikuti perangkat" />
-          </ListRow>
+          <div className="p-3" role="radiogroup" aria-label="Tema tampilan">
+            <div className="grid grid-cols-3 gap-2.5">
+              {THEMES.map((t) => {
+                const on = mounted && theme === t.value;
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setTheme(t.value)}
+                    className={cn(
+                      "flex cursor-pointer flex-col items-center gap-2 rounded-2xl p-2 pb-2.5 transition-all duration-200 ease-out active:scale-[0.97]",
+                      on ? "bg-brand-50 ring-2 ring-brand-500 dark:bg-brand-500/10" : "ring-1 ring-border hover:bg-muted/60"
+                    )}
+                  >
+                    <ThemePreview kind={t.value} />
+                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
+                      <t.icon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                      {t.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 px-1 text-xs text-muted-foreground">
+              {mounted && theme === "system"
+                ? `Mengikuti pengaturan perangkat (sekarang ${resolvedTheme === "dark" ? "gelap" : "terang"}).`
+                : "Pilih Perangkat agar tema berganti otomatis mengikuti HP/komputer."}
+            </p>
+          </div>
         </ListGroup>
       </div>
 
