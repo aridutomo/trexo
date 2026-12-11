@@ -29,6 +29,7 @@ type Review struct {
 	Status          string         `db:"status"`
 	ExpiresAt       time.Time      `db:"expires_at"`
 	LastSubmittedAt sql.NullTime   `db:"last_submitted_at"`
+	ReminderSentAt  sql.NullTime   `db:"reminder_sent_at"`
 	CreatedBy       sql.NullString `db:"created_by"`
 	CreatedTime     time.Time      `db:"created_time"`
 	ModifiedBy      sql.NullString `db:"modified_by"`
@@ -76,6 +77,9 @@ func (r ReviewRow) ToSummaryDTO() domain.ReviewSummaryDTO {
 	}
 	if r.LastSubmittedAt.Valid {
 		out.LastSubmittedAt = r.LastSubmittedAt.Time.UTC().Format(time.RFC3339Nano)
+	}
+	if r.ReminderSentAt.Valid {
+		out.ReminderSentAt = r.ReminderSentAt.Time.UTC().Format(time.RFC3339Nano)
 	}
 	return out
 }
@@ -302,7 +306,7 @@ func (s *ReviewStore) SetStatus(ctx context.Context, reviewID, status, modifiedB
 // ExtendExpiry memperpanjang masa berlaku link.
 func (s *ReviewStore) ExtendExpiry(ctx context.Context, reviewID string, expiresAt time.Time, modifiedBy string) error {
 	_, err := s.DB.ExecContext(ctx,
-		`UPDATE tr_review SET expires_at = ?, modified_by = ?, modified_time = UTC_TIMESTAMP(3)
+		`UPDATE tr_review SET expires_at = ?, reminder_sent_at = NULL, modified_by = ?, modified_time = UTC_TIMESTAMP(3)
 		  WHERE review_id = ? AND is_active = 1`, expiresAt, nullStr(modifiedBy), reviewID)
 	return err
 }

@@ -99,6 +99,15 @@ export default function ReviewDetailPage() {
             {review.projectName} · reviewer <b className="text-foreground">{review.reviewerName}</b>
             {review.reviewerEmail && <> ({review.reviewerEmail})</>} · berlaku sampai {formatDate(review.expiresAt, "d MMM yyyy HH:mm")}
           </p>
+          {review.reminderSentAt ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Pengingat otomatis terkirim ke reviewer {formatRelative(review.reminderSentAt)}.
+            </p>
+          ) : review.reviewerEmail && review.status === "open" && !review.expired && review.pending > 0 ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Kalau belum direview, reviewer otomatis diingatkan lewat email 24 jam sebelum link ditutup.
+            </p>
+          ) : null}
         </div>
 
         {/* Link */}

@@ -56,6 +56,7 @@ type ReviewSummaryDTO struct {
 	Expired         bool   `json:"expired"`
 	ExpiresAt       string `json:"expiresAt"`
 	LastSubmittedAt string `json:"lastSubmittedAt,omitempty"`
+	ReminderSentAt  string `json:"reminderSentAt,omitempty"`
 	CreatedAt       string `json:"createdAt"`
 	Total           int    `json:"total"`
 	Approved        int    `json:"approved"`

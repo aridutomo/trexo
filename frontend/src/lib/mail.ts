@@ -222,3 +222,37 @@ export async function sendRereviewEmail(opts: {
       ${button(opts.url, "Cek ulang")}<br><br>Makasih!`),
   );
 }
+
+/** Ke reviewer: pengingat otomatis — link akan ditutup, masih ada item yang belum dinilai. */
+export async function sendReviewReminderEmail(opts: {
+  to: string;
+  reviewerName: string;
+  ownerName: string;
+  title: string;
+  projectName: string;
+  pending: number;
+  url: string;
+  expiresAt: Date;
+}) {
+  const exp = opts.expiresAt.toLocaleString("id-ID", {
+    weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  }) + " WIB";
+  const n = firstName(opts.reviewerName);
+  const owner = opts.ownerName || "Pemilik project";
+  await send(
+    opts.to,
+    `Pengingat: link review "${opts.title}" ditutup besok`,
+    `Hai ${n}!\n\nSekadar mengingatkan, ${owner} masih menunggu review kamu untuk "${opts.title}" ` +
+      `(project "${opts.projectName}"). Masih ada ${opts.pending} item yang belum dinilai.\n\n` +
+      `Link review akan ditutup ${exp}:\n${opts.url}\n\nMakasih banyak!\nTrexo`,
+    layout(`<b>Hai ${escapeHtml(n)}! ⏰</b><br><br>
+      Sekadar mengingatkan, <b>${escapeHtml(owner)}</b> masih menunggu review kamu untuk:
+      <div style="margin:14px 0;padding:12px 14px;background:#f1f5f9;border-radius:10px;font-weight:600">${escapeHtml(opts.title)}
+        <div style="font-weight:400;font-size:13px;color:#475569;margin-top:2px">Project ${escapeHtml(opts.projectName)}</div></div>
+      Masih ada <b>${opts.pending} item</b> yang belum dinilai. Link review akan <b>ditutup ${escapeHtml(exp)}</b>.<br><br>
+      ${button(opts.url, "Lanjutkan review")}<br><br>
+      <span style="font-size:13px;color:#475569">Nggak perlu daftar atau login — cukup tandai tiap item <b>Oke</b> atau <b>Perlu revisi</b>.</span><br><br>
+      Makasih banyak!`),
+  );
+}
