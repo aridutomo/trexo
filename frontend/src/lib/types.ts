@@ -269,6 +269,8 @@ export interface ReviewSummary {
   expired: boolean;
   expiresAt: string;
   lastSubmittedAt?: string;
+  /** Kapan pengingat otomatis (24 jam sebelum link ditutup) terkirim ke reviewer. */
+  reminderSentAt?: string;
   createdAt: string;
   total: number;
   approved: number;
