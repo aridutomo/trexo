@@ -97,6 +97,33 @@ function fire(p: Promise<unknown>) {
   p.catch((e) => console.error("[trexo] background sync failed:", e));
 }
 
+// Workspace aktif diingat di browser agar tidak kembali ke workspace pertama saat
+// halaman di-refresh. Hanya preferensi tampilan (bukan data) — divalidasi ulang
+// terhadap daftar workspace dari server setiap bootstrap.
+const ACTIVE_WS_KEY = "trexo:activeWorkspaceId";
+
+function loadActiveWorkspace(): string | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage.getItem(ACTIVE_WS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveActiveWorkspace(id: string | null) {
+  try {
+    if (typeof window === "undefined") return;
+    if (id) window.localStorage.setItem(ACTIVE_WS_KEY, id);
+    else window.localStorage.removeItem(ACTIVE_WS_KEY);
+  } catch {
+    /* mode privat / storage penuh: abaikan */
+  }
+}
+
+function pickWorkspace(workspaces: { id: string }[], preferred: string | null): string | null {
+  return preferred && workspaces.some((w) => w.id === preferred) ? preferred : workspaces[0]?.id ?? null;
+}
+
 export const useTrexo = create<TrexoState>()((set, get) => ({
   user: null,
   workspaces: [],
@@ -135,10 +162,7 @@ export const useTrexo = create<TrexoState>()((set, get) => ({
         tasks,
         comments: [],
         notifications: s.notifications,
-        activeWorkspaceId:
-          s.activeWorkspaceId && workspaces.some((w) => w.id === s.activeWorkspaceId)
-            ? s.activeWorkspaceId
-            : workspaces[0]?.id ?? null,
+        activeWorkspaceId: pickWorkspace(workspaces, s.activeWorkspaceId ?? loadActiveWorkspace()),
       }));
       // Pengingat dimuat terpisah (best-effort) agar kegagalan /notifications tidak
       // membatalkan bootstrap data utama.
@@ -206,11 +230,15 @@ export const useTrexo = create<TrexoState>()((set, get) => ({
   // ---------------------------------------------------------------- workspace
   addWorkspace: async ({ name, type, color }) => {
     const ws = await api.workspace.create({ name, type, color });
+    saveActiveWorkspace(ws.id);
     set((s) => ({ workspaces: [...s.workspaces, ws], activeWorkspaceId: ws.id }));
     return ws;
   },
 
-  setActiveWorkspace: (id) => set({ activeWorkspaceId: id, activeProjectId: null }),
+  setActiveWorkspace: (id) => {
+    saveActiveWorkspace(id);
+    set({ activeWorkspaceId: id, activeProjectId: null });
+  },
 
   // ---------------------------------------------------------------- project
   addProject: async ({ workspaceId, name, description = "", icon = "📁", color = "#2196f3" }) => {

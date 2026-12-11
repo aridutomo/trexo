@@ -90,6 +90,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return { title: "Trexo", crumbs: [home] };
   })();
 
+  // Buka project/task dari workspace lain (link notifikasi, pencarian, refresh)
+  // → workspace aktif ikut pindah agar sidebar & daftar project konsisten.
+  const activeWorkspaceId = useTrexo((s) => s.activeWorkspaceId);
+  const setActiveWorkspace = useTrexo((s) => s.setActiveWorkspace);
+  const pageWorkspaceId = (() => {
+    const pm = pathname.match(/^\/app\/projects\/([^/]+)$/);
+    const tm = pathname.match(/^\/app\/tasks\/([^/]+)$/);
+    const projectId = pm?.[1] ?? (tm ? tasks.find((t) => t.id === tm[1])?.projectId : undefined);
+    return projectId ? projects.find((p) => p.id === projectId)?.workspaceId : undefined;
+  })();
+  useEffect(() => {
+    if (pageWorkspaceId && pageWorkspaceId !== activeWorkspaceId) setActiveWorkspace(pageWorkspaceId);
+  }, [pageWorkspaceId, activeWorkspaceId, setActiveWorkspace]);
+
   // Pindahkan fokus ke konten utama saat ganti halaman (pembaca layar).
   useEffect(() => {
     document.getElementById("main")?.focus({ preventScroll: true });
