@@ -4,43 +4,39 @@ import Link from "next/link";
 import { ChevronLeft, Search } from "lucide-react";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { EnvBadge } from "@/components/layout/EnvBadge";
+import { Breadcrumbs, type Crumb } from "@/components/layout/Breadcrumbs";
 
 export function Topbar({
   title,
   backHref,
-  backLabel,
+  crumbs,
   onSearchClick,
   onOpenPalette,
 }: {
   title: string;
   backHref?: string;
-  backLabel?: string;
+  crumbs: Crumb[];
   onSearchClick?: () => void;
   onOpenPalette?: () => void;
 }) {
+  const showTrail = crumbs.length > 1;
   return (
     <header className="glass-bg sticky top-0 z-20 border-b border-border/60 pt-safe">
-      <div className="flex h-14 items-center gap-1.5 px-2 sm:px-4 lg:h-16 lg:px-8">
-        {backHref ? (
+      <div className="flex h-14 items-center gap-1 px-2 sm:px-4 lg:h-[72px] lg:px-8">
+        {backHref && (
           <Link
             href={backHref}
-            className="flex h-11 min-w-0 shrink items-center gap-0.5 rounded-xl pl-1 pr-2 text-brand-600 transition-colors active:bg-muted dark:text-brand-400 lg:hidden"
-            aria-label={`Kembali ke ${backLabel ?? "sebelumnya"}`}
+            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-brand-600 transition-colors active:bg-muted dark:text-brand-400 lg:hidden"
+            aria-label="Kembali"
           >
-            <ChevronLeft className="h-6 w-6 shrink-0" strokeWidth={2.4} />
-            <span className="max-w-[9rem] truncate text-[15px] font-semibold">{backLabel}</span>
+            <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
           </Link>
-        ) : null}
+        )}
 
-        <h1
-          className={
-            backHref
-              ? "hidden min-w-0 truncate text-lg font-bold tracking-tight text-foreground lg:block lg:text-xl"
-              : "min-w-0 truncate pl-2 text-lg font-bold tracking-tight text-foreground lg:pl-0 lg:text-xl"
-          }
-        >
-          {title}
-        </h1>
+        <div className={backHref ? "min-w-0" : "min-w-0 pl-2 lg:pl-0"}>
+          {showTrail && <Breadcrumbs items={crumbs} className="-ml-1.5 mb-0.5 hidden lg:block" />}
+          <h1 className="truncate text-lg font-bold tracking-tight text-foreground lg:text-xl lg:leading-tight">{title}</h1>
+        </div>
         <EnvBadge />
 
         <div className="ml-auto flex items-center gap-1">
@@ -67,6 +63,9 @@ export function Topbar({
           <NotificationBell />
         </div>
       </div>
+      {showTrail && (
+        <Breadcrumbs items={crumbs} className="-mt-1.5 px-2.5 pb-1 sm:px-4 lg:hidden" />
+      )}
     </header>
   );
 }

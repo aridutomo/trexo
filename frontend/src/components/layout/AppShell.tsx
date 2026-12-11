@@ -6,6 +6,7 @@ import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { MobileNav } from "./MobileNav";
 import { MenuSheet } from "./MenuSheet";
+import { CrumbLabelContext, type Crumb } from "./Breadcrumbs";
 import { MobileSearchOverlay } from "./MobileSearchOverlay";
 import { CommandPalette } from "./CommandPalette";
 import { useTrexo } from "@/lib/store";
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [crumbLabel, setCrumbLabel] = useState<string | undefined>();
 
   // Ctrl/⌘+K membuka command palette.
   useEffect(() => {
@@ -50,17 +52,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (!bootstrapped) void bootstrap();
   }, [isPending, session, user, bootstrapped, loginFromSession, bootstrap, router]);
 
-  // Judul halaman + tujuan tombol kembali (hierarki yang bisa ditebak).
-  const nav = (() => {
-    if (pathname === "/app/dashboard") return { title: "Beranda" };
-    if (pathname === "/app/projects") return { title: "Project" };
-    if (pathname.startsWith("/app/report")) return { title: "Laporan" };
-    if (pathname.startsWith("/app/settings")) return { title: "Pengaturan" };
-    if (pathname === "/app/reviews") return { title: "Review" };
-    if (pathname.startsWith("/app/reviews/")) return { title: "Detail Review", backHref: "/app/reviews", backLabel: "Review" };
+  // Judul halaman, tujuan tombol kembali & breadcrumb (hierarki yang bisa ditebak).
+  const nav = ((): { title: string; backHref?: string; crumbs: Crumb[] } => {
+    const home: Crumb = { label: "Beranda", href: "/app/dashboard", home: true };
+    const projectsC: Crumb = { label: "Project", href: "/app/projects" };
+    const reviewsC: Crumb = { label: "Review", href: "/app/reviews" };
+    if (pathname === "/app/dashboard") return { title: "Beranda", crumbs: [{ label: "Beranda", home: true }] };
+    if (pathname === "/app/projects") return { title: "Project", crumbs: [home, { label: "Project" }] };
+    if (pathname.startsWith("/app/report")) return { title: "Laporan", crumbs: [home, { label: "Laporan" }] };
+    if (pathname.startsWith("/app/settings")) return { title: "Pengaturan", crumbs: [home, { label: "Pengaturan" }] };
+    if (pathname === "/app/reviews") return { title: "Review", crumbs: [home, { label: "Review" }] };
+    if (pathname.startsWith("/app/reviews/")) {
+      const t = crumbLabel ?? "Detail Review";
+      return { title: t, backHref: "/app/reviews", crumbs: [home, reviewsC, { label: t }] };
+    }
     const pm = pathname.match(/^\/app\/projects\/([^/]+)$/);
     if (pm) {
-      return { title: projects.find((p) => p.id === pm[1])?.name ?? "Project", backHref: "/app/projects", backLabel: "Project" };
+      const p = projects.find((x) => x.id === pm[1]);
+      const name = p ? `${p.icon} ${p.name}` : "Project";
+      return { title: p?.name ?? "Project", backHref: "/app/projects", crumbs: [home, projectsC, { label: name }] };
     }
     const tm = pathname.match(/^\/app\/tasks\/([^/]+)$/);
     if (tm) {
@@ -69,10 +79,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       return {
         title: t?.name ?? "Detail Task",
         backHref: p ? `/app/projects/${p.id}` : "/app/projects",
-        backLabel: p?.name ?? "Project",
+        crumbs: [
+          home,
+          projectsC,
+          ...(p ? [{ label: `${p.icon} ${p.name}`, href: `/app/projects/${p.id}` }] : []),
+          { label: t?.name ?? "Detail Task" },
+        ],
       };
     }
-    return { title: "Trexo" };
+    return { title: "Trexo", crumbs: [home] };
   })();
 
   // Pindahkan fokus ke konten utama saat ganti halaman (pembaca layar).
@@ -102,14 +117,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Topbar
           title={nav.title}
           backHref={nav.backHref}
-          backLabel={nav.backLabel}
+          crumbs={nav.crumbs}
           onSearchClick={() => setSearchOpen(true)}
           onOpenPalette={() => setPaletteOpen(true)}
         />
         <main id="main" tabIndex={-1} className="scrollbar-thin flex-1 overflow-y-auto overscroll-contain outline-none pb-nav">
-          <div key={pathname} className="animate-fade-in">
-            {children}
-          </div>
+          <CrumbLabelContext.Provider value={setCrumbLabel}>
+            <div key={pathname} className="animate-fade-in">
+              {children}
+            </div>
+          </CrumbLabelContext.Provider>
         </main>
       </div>
 

@@ -18,6 +18,7 @@ import { reviewStateBadge } from "@/components/review/ReviewBadges";
 import { copyText, reviewLink } from "@/components/review/RequestReviewModal";
 import { sendRereviewEmailAction, sendReviewEmailAction } from "../actions";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { useCrumbLabel } from "@/components/layout/Breadcrumbs";
 import { cn, formatDate, formatRelative } from "@/lib/utils";
 
 const ACTION_LABEL = {
@@ -38,6 +39,7 @@ export default function ReviewDetailPage() {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState("");
   const [rereview, setRereview] = useState<ReviewItem | null>(null);
+  useCrumbLabel(review?.title);
   const [rereviewNote, setRereviewNote] = useState("");
   const [rereviewMail, setRereviewMail] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
