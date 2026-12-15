@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Mail, Moon, Sun, RotateCcw, LogOut, UserRound, KeyRound, Monitor } from "lucide-react";
+import { Mail, Moon, Sun, RotateCcw, LogOut, UserRound, KeyRound, Monitor, Bell, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTrexo } from "@/lib/store";
 import { useLogout } from "@/hooks/useLogout";
@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/Button";
 import { Avatar } from "@/components/ui/Avatar";
 import { Modal } from "@/components/ui/Modal";
 import { ListGroup, ListRow } from "@/components/ui/ListRow";
+import { Switch } from "@/components/ui/Switch";
+import { usePush, type PushState } from "@/hooks/usePush";
 
 const THEMES = [
   { value: "light", label: "Terang", icon: Sun },
@@ -37,6 +39,71 @@ function ThemePreview({ kind }: { kind: "light" | "dark" | "system" }) {
         </>
       ) : (
         pane(kind === "dark")
+      )}
+    </div>
+  );
+}
+
+const PUSH_HINT: Record<PushState, string> = {
+  loading: "Memeriksa…",
+  unsupported: "Browser ini belum mendukung notifikasi push.",
+  "needs-install": "Di iPhone/iPad: tap Bagikan → Tambahkan ke Layar Utama, lalu buka Trexo dari ikon itu.",
+  disabled: "Belum diaktifkan di server.",
+  denied: "Diblokir. Izinkan notifikasi untuk Trexo di pengaturan browser/HP.",
+  off: "Tetap masuk walau Trexo ditutup atau layar mati.",
+  on: "Aktif di perangkat ini.",
+};
+
+/** Saklar notifikasi push untuk perangkat ini + tombol kirim tes. */
+function PushSettings() {
+  const push = usePush();
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const canToggle = push.state === "on" || push.state === "off";
+
+  const toggle = async (on: boolean) => {
+    setMsg(null);
+    try {
+      if (on) await push.enable();
+      else await push.disable();
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : "Gagal mengubah notifikasi." });
+    }
+  };
+
+  const test = async () => {
+    setMsg(null);
+    try {
+      const r = await push.sendTest();
+      setMsg(
+        r.sent > 0
+          ? { ok: true, text: `Terkirim ke ${r.sent} perangkat. Coba matikan layar, notifikasi tetap masuk.` }
+          : { ok: false, text: "Tidak ada perangkat yang menerima. Matikan lalu nyalakan lagi saklarnya." },
+      );
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : "Gagal mengirim tes." });
+    }
+  };
+
+  return (
+    <div>
+      <GroupLabel>Notifikasi</GroupLabel>
+      <ListGroup>
+        <ListRow icon={<Bell />} iconClassName="bg-rose-500 text-white" label="Notifikasi push" sublabel={PUSH_HINT[push.state]}>
+          <Switch
+            checked={push.state === "on"}
+            onChange={(v) => void toggle(v)}
+            disabled={!canToggle || push.busy}
+            label="Notifikasi push"
+          />
+        </ListRow>
+        {push.state === "on" && (
+          <ListRow icon={<Send />} iconClassName="bg-violet-500 text-white" label="Kirim notifikasi tes" sublabel="Ke semua perangkat yang aktif" chevron onClick={() => void test()} />
+        )}
+      </ListGroup>
+      {msg && (
+        <p role="status" className={cn("mt-2 px-4 text-xs", msg.ok ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")}>
+          {msg.text}
+        </p>
       )}
     </div>
   );
@@ -113,6 +180,8 @@ export default function SettingsPage() {
           </div>
         </ListGroup>
       </div>
+
+      <PushSettings />
 
       <div>
         <GroupLabel>Data</GroupLabel>

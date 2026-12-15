@@ -17,6 +17,12 @@ export const metadata: Metadata = {
   title: `${IS_STAGING ? "[STG] " : ""}Trexo — Manajemen Pekerjaan Modern`,
   description:
     "Trexo: kelola pekerjaan pribadi & perusahaan dengan Workspace, Project, Task, Kanban, dan Reporting dalam satu tempat.",
+  applicationName: "Trexo",
+  appleWebApp: { capable: true, title: "Trexo", statusBarStyle: "default" },
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {
