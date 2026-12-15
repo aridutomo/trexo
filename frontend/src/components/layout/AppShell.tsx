@@ -12,6 +12,7 @@ import { CommandPalette } from "./CommandPalette";
 import { useTrexo } from "@/lib/store";
 import { useSession } from "@/lib/auth-client";
 import { TrexoLogo } from "@/components/brand/TrexoLogo";
+import { registerServiceWorker } from "@/hooks/usePush";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -27,6 +28,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [crumbLabel, setCrumbLabel] = useState<string | undefined>();
+
+  // Service worker: syarat PWA bisa di-install & menerima notifikasi push.
+  useEffect(() => {
+    void registerServiceWorker();
+  }, []);
 
   // Ctrl/⌘+K membuka command palette.
   useEffect(() => {
